@@ -477,7 +477,7 @@ assert(utamaContent.includes('font-size: 2.65rem;') && utamaContent.includes('.s
 assert(utamaContent.includes("'Urbanist'") && utamaContent.includes('font-weight: 700;'), 'slides/utama.html menggunakan font Urbanist Bold 700 untuk angka jam sholat');
 assert(utamaContent.includes('.npb-countdown') && utamaContent.includes('font-size: 19px;'), 'slides/utama.html memiliki font-size 19px untuk countdown sholat berikutnya');
 assert(utamaContent.includes('.sholat-card .waktu-sholat') && utamaContent.includes('font-size: 2.2rem;'), 'slides/utama.html memiliki font-size adaptif 2.2rem pada layar tablet <= 1024px');
-assert(swContent.includes('aljihad-signage-v5.8.111'), 'sw.js memiliki bumping versi cache terbaru v5.8.111');
+assert(swContent.includes('aljihad-signage-v5.8.112'), 'sw.js memiliki bumping versi cache terbaru v5.8.111');
 
 // -------------------------------------------------------------
 // 18. SLIDES JUMAT IMAM PHOTO BADGE 1-LINE FORMAT INTEGRITY
@@ -721,6 +721,19 @@ assert(topbarJadwal.includes('window.updateTopbarNextPrayer(true)'), 'admin-jadw
 assert(adminHtmlFresh.includes('id="topbarNextPrayer"') && adminHtmlFresh.includes("onclick=\"switchAdminSection('jadwal-sholat')\""), 'admin.html memiliki kapsul sholat berikutnya interaktif yang terhubung ke jadwal sholat');
 
 // -------------------------------------------------------------
+// -------------------------------------------------------------
+// 29. ANTI-RELOAD & SMART TV OOM MEMORY PROTECTION INTEGRITY
+// -------------------------------------------------------------
+console.log('\n📌 [TEST 29] Anti-Reload & Smart TV OOM Memory Protection Integrity:');
+assert(indexHtml.includes('purgeIframeMemory'), 'index.html memiliki fungsi purgeIframeMemory untuk membebaskan RAM Smart TV');
+assert(indexHtml.includes('_slideSwitchCounter % 25 === 0'), 'index.html memiliki periodic memory purge setiap 25 rotasi');
+assert(indexHtml.includes('e.ctrlKey || e.metaKey'), 'index.html memproteksi keydown r/R agar tombol Merah remote TV tidak mereload halaman');
+assert(indexHtml.includes('window._isReloadingDisplay'), 'index.html mendebounce perintah reload remote agar tidak reload berulang');
+assert(indexHtml.includes('activePages.length <= 1'), 'index.html memproteksi SRE Watchdog saat activePages <= 1 agar tidak looping');
+assert(indexHtml.includes("document.visibilityState === 'hidden'"), 'index.html memproteksi SRE Watchdog saat tab background/sleep');
+const adminSettingsUpdated = fs.readFileSync(path.join(baseDir, 'js/admin/admin-settings.js'), 'utf8');
+assert(!adminSettingsUpdated.includes("SupabaseDB.broadcastChange('app_settings', 'RELOAD'"), 'admin-settings.js tidak lagi menyiarkan sinyal RELOAD saat pembersihan cache');
+
 // HASIL AKHIR
 // -------------------------------------------------------------
 Promise.all(pendingTests).then(() => {

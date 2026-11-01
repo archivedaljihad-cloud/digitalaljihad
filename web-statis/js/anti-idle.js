@@ -27,6 +27,11 @@
                 wakeLockSentinel = await navigator.wakeLock.request('screen');
                 console.log('🛡️ [Anti-Idle] Screen Wake Lock AKTIF (Layar TV terkunci menyala 24 jam).');
 
+                // Hentikan video fallback looper jika wakeLock standar berhasil aktif agar tidak membebani GPU TV
+                if (fallbackVideo && !fallbackVideo.paused) {
+                    fallbackVideo.pause();
+                }
+
                 wakeLockSentinel.addEventListener('release', () => {
                     console.log('ℹ️ [Anti-Idle] Screen Wake Lock dilepaskan oleh OS/Browser.');
                     wakeLockSentinel = null;

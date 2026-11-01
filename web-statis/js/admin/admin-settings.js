@@ -152,7 +152,7 @@
                         const cacheNames = await caches.keys();
                         await Promise.all(
                             cacheNames.map(name => {
-                                if (name !== 'aljihad-signage-v5.8.111') {
+                                if (name !== 'aljihad-signage-v5.8.112') {
                                     console.log('🗑️ Menghapus cache usang:', name);
                                     return caches.delete(name);
                                 }
@@ -173,13 +173,12 @@
                     } catch (swErr) {}
                 }
 
-                // 4. Siarkan sinyal remote RELOAD & REFRESH ke seluruh layar TV Display
+                // 4. Siarkan sinyal remote UPDATE_SETTINGS ke TV Display tanpa reload kasar yang mematikan layar TV
                 if (window.SupabaseDB && typeof SupabaseDB.broadcastChange === 'function') {
-                    SupabaseDB.broadcastChange('app_settings', 'RELOAD', { timestamp: Date.now() }, 'Admin Maintenance');
+                    SupabaseDB.broadcastChange('app_settings', 'UPDATE', { timestamp: Date.now() }, 'Admin Maintenance');
                 }
                 if (window.SupabaseDB && typeof SupabaseDB.sendRemoteCommand === 'function') {
-                    SupabaseDB.sendRemoteCommand('RELOAD', { reason: 'Pembersihan cache sistem v5.8.101' }).catch(() => {});
-                    SupabaseDB.sendRemoteCommand('REFRESH_DISPLAY', { reason: 'Pembersihan cache sistem v5.8.101' }).catch(() => {});
+                    SupabaseDB.sendRemoteCommand('UPDATE_SETTINGS', { reason: 'Pembersihan cache sistem v5.8.112' }).catch(() => {});
                 }
 
                 // 5. Muat ulang data terbaru dari Supabase

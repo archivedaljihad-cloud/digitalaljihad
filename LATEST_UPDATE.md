@@ -1,3 +1,54 @@
+# 02 November 2026 — Perbaikan Tuntas Layar TV Auto-Reload Sendiri: Anti-OOM Memory Purge, Remote RELOAD Guard, & Remote TV Red Button Protection (v5.8.112)
+
+- **Permintaan Pengguna:**
+  - *"Maksud saya web tidak terjadi Looping (Slide Melompat-lompat / Cepat Berputar Sendiri), tapi web browser tiba-tiba reload halaman sendiri sehingga web memuat dari awal lagi"*
+
+- **Akar Masalah (Root Causes):**
+  1. **Akumulasi Memori Iframe & GPU Textures pada Browser Smart TV (Out-of-Memory / OOM Crash):**
+     - Pada `web-statis/index.html`, kedua iframe (`frame1` dan `frame2`) bertukar slide ratusan hingga ribuan kali per hari. Browser TV lama (seperti LG webOS, Samsung Tizen, Android TV Box) memiliki alokasi RAM per tab yang sempit (~250MB–400MB) dan V8 engine-nya tidak melakukan garbage collection menyeluruh pada context iframe yang terus dimuati dokumen baru tanpa pelepasan eksplisit.
+     - Setelah beroperasi beberapa jam, memori browser TV habis (OOM), memicu OS TV menghentikan paksa (*crash*) tab browser dan me-reload URL `index.html` dari awal (muncul splash screen kembali).
+  2. **Siaran Sinyal Remote `RELOAD` & `REFRESH_DISPLAY` saat Pembersihan Cache di Admin:**
+     - Pada `web-statis/js/admin/admin-settings.js`, tombol "Pembersihan Cache Sistem" sebelumnya menyiarkan perintah remote `RELOAD` dan `REFRESH_DISPLAY` via Supabase Realtime ke seluruh TV. Ketika pengurus membersihkan cache di panel admin laptop/HP, TV di masjid langsung dipaksa me-refresh halamannya sendiri.
+  3. **Risiko Tombol Merah Remote Control TV:**
+     - Pada `index.html`, tombol shortcut keyboard `'r'` / `'R'` langsung memicu `location.reload()`. Beberapa remote Smart TV (remote ber-airmouse / mini keyboard) memetakan tombol warna Merah ke karakter `r`, sehingga jika tombol Merah tertekan, TV seketika me-reload.
+  4. **Watchdog Auto-Recovery Looping saat Background Sleep / Tab Throttling:**
+     - SRE Watchdog tidak mengecek apakah dokumen sedang `hidden` / sleep, dan tidak mengupdate `lastSlideSwitchTime` seketika saat auto-recovery dipanggil, sehingga dapat menumpuk pemanggilan transisi.
+  5. **Overhead GPU Decoder pada Micro-Video Fallback Looper di `anti-idle.js`:**
+     - Video loop base64 tetap diputar di background bahkan ketika Screen Wake Lock W3C resmi sudah aktif.
+
+- **Solusi & Implementasi Menyeluruh:**
+  1. **Pembersihan Memori Iframe Proaktif (`purgeIframeMemory`) di `web-statis/index.html`:**
+     - Menambahkan fungsi `purgeIframeMemory(frame)` yang mengirim sinyal `STOP_TIMERS` dan memanggil `stop()` untuk membatalkan unduhan & timer aktif di dalam iframe sebelum slide baru dimuat ke `backFrame`.
+     - Menambahkan pembersihan periodik setiap 25 rotasi slide (`_slideSwitchCounter % 25 === 0`) pada frame yang sedang standby guna memaksa pelepasan tekstur GPU VRAM dan context DOM browser TV.
+  2. **Eliminasi Siaran RELOAD dari Tombol Bersihkan Cache Admin (`admin-settings.js`):**
+     - Mengubah pembersihan cache sistem di admin agar HANYA menyiarkan `UPDATE_SETTINGS` (pembaruan data latar belakang halus tanpa reload) alih-alih `RELOAD` atau `REFRESH_DISPLAY`.
+  3. **Penguatan Proteksi Remote Command RELOAD (`index.html`):**
+     - Menambahkan pengecekan: perintah `RELOAD` diabaikan jika TV sedang dalam Mode Sholat aktif, Mode Yaasiin, atau Mode Kajian.
+     - Menambahkan verifikasi `target_device_id` dan *reload debouncing* (`window._isReloadingDisplay`).
+  4. **Proteksi Keydown Tombol Merah Remote TV:**
+     - Membatasi shortcut reload `r`/`R` hanya jika disertai `ctrlKey` atau `metaKey` (`Ctrl+R`), sehingga remote control TV tidak sengaja memicu reload.
+  5. **Proteksi SRE Watchdog:**
+     - Menambahkan proteksi saat tab sleep (`document.hidden`) dan kondisi slide tunggal (`activePages.length <= 1`), serta langsung mereset `lastSlideSwitchTime = Date.now()` saat auto-recovery dipicu.
+  6. **Optimasi Anti-Idle (`anti-idle.js`):**
+     - Otomatis mem-pause micro-video fallback looper jika Screen Wake Lock API resmi W3C berhasil aktif.
+  7. **Bumping Service Worker Cache (`v5.8.112`):**
+     - Bumping `CACHE_NAME` di `web-statis/sw.js` ke `aljihad-signage-v5.8.112` dan penyesuaian filter cache cleaner di `admin-settings.js`.
+  8. **Penambahan Automated Regression Test (`[TEST 29]`):**
+     - Menambahkan 7 assertion checks di `scripts/test-engine.js` (total 298 checks) untuk memvalidasi fungsi `purgeIframeMemory`, periodic memory purge, proteksi tombol remote, debounce reload, proteksi SRE watchdog, dan eliminasi sinyal reload destruktif dari admin.
+
+- **Berkas yang Diperbarui:**
+  - `web-statis/index.html`: `purgeIframeMemory`, periodic memory recycling, remote RELOAD guard, keydown Red button guard, dan SRE watchdog enhancement.
+  - `web-statis/js/admin/admin-settings.js`: Penggantian sinyal `RELOAD` menjadi `UPDATE_SETTINGS` dan bumping filter cache `v5.8.112`.
+  - `web-statis/js/anti-idle.js`: Optimasi pause video looper saat wakeLock aktif.
+  - `web-statis/sw.js`: Bumping cache Service Worker ke `v5.8.112`.
+  - `scripts/test-engine.js`: Penambahan TEST 29 dan bumping cache assertions.
+  - `LATEST_UPDATE.md`: Dokumentasi riwayat pembaruan sistem.
+
+- **Quality Gates & Validasi Regresi:**
+  - `npm test`: Seluruh 298 / 298 assertion checks (plus 10 suite integrasi) lulus 100%.
+
+---
+
 # 21 Oktober 2026 — Perbaikan Widget Kapsul "Sholat Berikutnya" Topbar Admin Realtime Dinamis (v5.8.111)
 
 - **Permintaan / Pertanyaan Pengguna:**

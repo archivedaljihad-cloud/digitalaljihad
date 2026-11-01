@@ -766,6 +766,18 @@
 
         let slideTransitionFailsafe = null;
         let isTransitioning = false;
+        let _slideSwitchCounter = 0;
+
+        // Proactive Iframe Memory Purge Routine (Mencegah Smart TV Browser Crash / Out of Memory)
+        function purgeIframeMemory(frame) {
+            if (!frame) return;
+            try {
+                if (frame.contentWindow) {
+                    try { frame.contentWindow.postMessage({ type: 'STOP_TIMERS' }, '*'); } catch (e) {}
+                    try { if (typeof frame.contentWindow.stop === 'function') frame.contentWindow.stop(); } catch (e) {}
+                }
+            } catch (e) {}
+        }
 
         // Proaktif preload slide berikutnya di frame latar belakang (background pre-warm tanpa beban)
         function preloadNextSlide() {
@@ -776,6 +788,7 @@
             
             // Muat senyap hanya jika URL di backFrame belum sesuai
             if (backFrame && backFrame.dataset.loadedUrl !== nextUrl) {
+                purgeIframeMemory(backFrame);
                 backFrame.dataset.loadedUrl = '';
                 backFrame.dataset.isReady = 'false';
                 backFrame.className = 'incoming';
@@ -871,6 +884,11 @@
                             } finally {
                                 isTransitioning = false;
                                 if (window._transitionLockGuard) clearTimeout(window._transitionLockGuard);
+                                _slideSwitchCounter++;
+                                // Setiap 25 kali rotasi, bersihkan memori frame standby agar GPU texture Smart TV tidak menumpuk
+                                if (_slideSwitchCounter % 25 === 0) {
+                                    purgeIframeMemory(frontFrame);
+                                }
                                 // Proaktif preload slide berikutnya di latar belakang selagi slide ini tayang
                                 preloadNextSlide();
                             }
@@ -1041,7 +1059,8 @@
 
         function scheduleNextRotation() {
             clearTimeout(rotationTimer);
-            if (isPaused || isPrayerModeActive || isYasinModeActive || isKajianModeActive || activePages.length <= 1) return;
+            if (isPaused || isPrayerModeActive || isYasinModeActive || isKajianModeActive) return;
+                if (activePages.length <= 1) return;
 
             rotationTimer = setTimeout(() => {
                 nextPage();
@@ -1432,7 +1451,10 @@
                     break;
                 case 'r':
                 case 'R':
-                    location.reload();
+                    // Proteksi tombol Merah remote TV: hanya reload jika kombinasi Ctrl+R
+                    if (e.ctrlKey || e.metaKey) {
+                        location.reload();
+                    }
                     break;
             }
         });
@@ -1882,6 +1904,20 @@
                             break;
                         case 'RELOAD':
                         case 'REFRESH_DISPLAY':
+                            // Proteksi: Abaikan jika sedang Mode Sholat / Yasin / Kajian aktif
+                            if (isPrayerModeActive || isYasinModeActive || isKajianModeActive) {
+                                console.warn('⚠️ [Display TV] Perintah RELOAD diabaikan karena sedang dalam Mode Sholat/Agenda Khusus.');
+                                break;
+                            }
+                            // Proteksi: Periksa target device_id jika dispesifikasikan khusus
+                            const myTvDevId = (typeof SupabaseDB !== 'undefined' && typeof SupabaseDB.getTvDeviceId === 'function') ? SupabaseDB.getTvDeviceId() : 'TV_MASJID_UTAMA';
+                            if (d && d.target_device_id && d.target_device_id !== 'ALL' && d.target_device_id !== myTvDevId) {
+                                console.log('ℹ️ [Display TV] Perintah reload ditujukan untuk TV lain:', d.target_device_id);
+                                break;
+                            }
+                            if (window._isReloadingDisplay) break;
+                            window._isReloadingDisplay = true;
+
                             showOsd('🔄 Remote: Memuat Ulang TV...');
                             setTimeout(() => {
                                 try {
@@ -1969,10 +2005,16 @@
 
             // SRE Rotation Watchdog (Mencegah Layar TV Freeze Akibat Background Sleep / Tab Throttling)
             setInterval(() => {
-                if (isPaused || isPrayerModeActive || isYasinModeActive || isKajianModeActive) return;
+                if (isPaused || isPrayerModeActive || isYasinModeActive || isKajianModeActive || activePages.length <= 1) return;
+                // Jangan picu auto-recovery jika tab browser sedang tidak terlihat / sleep
+                if (document.hidden || document.visibilityState === 'hidden') {
+                    if (window.__SRE_TELEMETRY__) window.__SRE_TELEMETRY__.lastSlideSwitchTime = Date.now();
+                    return;
+                }
                 const elapsed = Date.now() - (window.__SRE_TELEMETRY__ ? window.__SRE_TELEMETRY__.lastSlideSwitchTime : Date.now());
                 if (elapsed > (rotationInterval + 10000)) {
                     if (window.__SRE_TELEMETRY__) {
+                        window.__SRE_TELEMETRY__.lastSlideSwitchTime = Date.now();
                         window.__SRE_TELEMETRY__.log('WATCHDOG', `Rotasi tertahan selama ${Math.round(elapsed/1000)} detik, memicu auto-recovery...`);
                     }
                     console.warn(`[Watchdog Auto-Recovery] Rotasi tertahan selama ${Math.round(elapsed/1000)} detik, melepas kunci dan lanjut slide...`);
