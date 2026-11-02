@@ -11,7 +11,7 @@
                 id: 1,
                 judul: 'Arah Qiblat',
                 deskripsi: 'Hasil pengecekkan arah qiblat pada hari Kamis, 16 Juli 2026 Jam: 16:27 WIB',
-                gambar: 'image/slides/custom_uploaded.png',
+                gambar: 'https://lh3.googleusercontent.com/d/1gz4DoebfKp5yzfHGsKIEpnMrCarSOeqT',
                 urutan: 1,
                 durasi: 10,
                 aktif: true
@@ -20,7 +20,7 @@
                 id: 2,
                 judul: 'Qiblat Sertifikat',
                 deskripsi: 'Sertifikasi Gerakan Nasional 1.148K Rasdhul Qiblat',
-                gambar: 'image/slides/GkxyYVJO2IdZoU1X6mgSNUcghs0gu1HqVtYlxgYA.png',
+                gambar: 'https://lh3.googleusercontent.com/d/1OyKik0jPEBysuNxbeidjwhyyPSK1gRpC',
                 urutan: 2,
                 durasi: 10,
                 aktif: true
@@ -29,7 +29,7 @@
                 id: 3,
                 judul: 'Sistem Informasi Masjid KEMENAG (SIMAS)',
                 deskripsi: 'Surat Keterangan Masjid Al Jihad terdaftar di KEMENAG',
-                gambar: 'image/slides/E6Vbbx4rwXUpvmdD8LodQkbK9x82dYzX723Fb386.webp',
+                gambar: 'https://lh3.googleusercontent.com/d/1122sr2rKLDtj3cigAnbw1ggYcsJ_pB7s',
                 urutan: 3,
                 durasi: 10,
                 aktif: true

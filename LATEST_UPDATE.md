@@ -1,3 +1,58 @@
+# 02 November 2026 — Migrasi Foto Slide Resolusi Tinggi ke Google Drive CDN & Optimasi Penghematan Egress Kuota Supabase (v5.8.113)
+
+- **Permintaan Pengguna:**
+  - *"PROYEKSI SUPABASE QUOTA: Jika melihat data ini, bagaimana proyeksi pemakian quota gratis saya di supabase sampai tgl 21 Nov 2026"*
+  - *"Tolong cek foto slide resolusi tinggi yang ada di web, agar bisa saya pindahkan ke google drive agar saya hanya menempelkan link fotonya saja"*
+  - *"Dari file ini mana file gambar yang di pakai sekarang"*
+  - *"Saya sudah menyimpan 3 gambar di atas di google drive. Apakah anda bisa mengaksesnya di sini : https://drive.google.com/drive/folders/1blEkd-WYiI89KnRs4LuoL-1ldt6WRMIA"*
+  - Persetujuan sinkronisasi: *"Ya"*
+
+- **Akar Masalah (Root Causes):**
+  1. **Konsumsi Egress Harian Mendekati Batas Kuota Gratis Supabase (5 GB / Bulan):**
+     - Pada grafik dashboard Supabase, pemakaian Egress telah menyentuh 1.87 GB dalam 12 hari (~150 MB/hari), dengan proyeksi akhir siklus mencapai ~4.72 GB (94.4%) atau over quota jika ada aktivitas tinggi.
+     - Terdapat peringatan grace period dari Supabase: jika over quota terus berlanjut, proyek berisiko dibatasi per 16 November 2026.
+  2. **Beban File Gambar Resolusi Tinggi pada Database & Slide:**
+     - Tiga slide utama di sistem sebelumnya menggunakan berkas PNG/WebP lokal besar:
+       - `custom_uploaded.png` (Slide 1: Arah Qiblat) — 1.55 MB (1.588 KB)
+       - `GkxyYVJO2IdZoU1X6mgSNUcghs0gu1HqVtYlxgYA.png` (Slide 2: Qiblat Sertifikat) — 1.82 MB (1.860 KB)
+       - `E6Vbbx4rwXUpvmdD8LodQkbK9x82dYzX723Fb386.webp` (Slide 3: SIMAS Kemenag) — 0.43 MB (437 KB)
+     - Setiap kali data slide di-sync atau dimuat dari Supabase, lalu lintas data keluar (egress) terbebani secara signifikan.
+
+- **Solusi & Implementasi Menyeluruh:**
+  1. **Akses & Validasi Google Drive Folder Publik:**
+     - Folder Google Drive pengguna `https://drive.google.com/drive/folders/1blEkd-WYiI89KnRs4LuoL-1ldt6WRMIA` diverifikasi sukses berstatus publik (HTTP 200 OK).
+     - Mengidentifikasi 3 berkas gambar Google Drive dan mengekstrak Direct CDN Link berkecepatan tinggi:
+       - `Qibla.png` (ID: `1gz4DoebfKp5yzfHGsKIEpnMrCarSOeqT`) -> `https://lh3.googleusercontent.com/d/1gz4DoebfKp5yzfHGsKIEpnMrCarSOeqT`
+       - `SERTIFIKAT.png` (ID: `1OyKik0jPEBysuNxbeidjwhyyPSK1gRpC`) -> `https://lh3.googleusercontent.com/d/1OyKik0jPEBysuNxbeidjwhyyPSK1gRpC`
+       - `SIMAS.webp` (ID: `1122sr2rKLDtj3cigAnbw1ggYcsJ_pB7s`) -> `https://lh3.googleusercontent.com/d/1122sr2rKLDtj3cigAnbw1ggYcsJ_pB7s`
+  2. **Pembaruan Supabase Cloud Database (`slides` Table):**
+     - Memperbarui tabel `slides` pada row ID 1, 2, dan 3 dengan link Google Drive CDN langsung, mengosongkan kolom `gambar_base64`, dan menyiarkan sinyal update sinkronisasi realtime ke TV display.
+  3. **Pembaruan Fallback Codebase & Zero-Regression:**
+     - `web-statis/slides/slide.html`: Memperbarui markup poster default dan `DEFAULT_SLIDES` ke link Google Drive CDN, dengan fallback berjenjang lokal yang tetap aman.
+     - `web-statis/js/admin/admin-galeri.js`: Memperbarui `DEFAULT_GALERI_DATA` ke link Google Drive CDN.
+     - `web-statis/js/supabase-db.js`: Memperbarui `defaultSlides` ke link Google Drive CDN.
+  4. **Pembersihan Cache & Version Bumping (SOP #2):**
+     - Bumping `CACHE_NAME` di `web-statis/sw.js` ke `aljihad-signage-v5.8.113`.
+     - Sinkronisasi filter pembersihan cache di `web-statis/js/admin/admin-settings.js` ke `v5.8.113`.
+     - Update cache bust query string di `web-statis/admin.html` (`admin-galeri.js?v=5.8.113`).
+  5. **Pengujian Regresi Otomatis (SOP #1.a):**
+     - Seluruh 298 / 298 assertion checks di `npm test` lulus 100%.
+
+- **Berkas yang Diperbarui:**
+  - `web-statis/slides/slide.html`: Default poster dan `DEFAULT_SLIDES` ke CDN Google Drive.
+  - `web-statis/js/admin/admin-galeri.js`: `DEFAULT_GALERI_DATA` ke CDN Google Drive.
+  - `web-statis/js/admin/admin-settings.js`: Bumping filter pembersih cache `v5.8.113`.
+  - `web-statis/js/supabase-db.js`: `defaultSlides` ke CDN Google Drive.
+  - `web-statis/sw.js`: Bumping cache Service Worker ke `v5.8.113`.
+  - `web-statis/admin.html`: Bumping query script tag `admin-galeri.js?v=5.8.113`.
+  - `scripts/test-engine.js`: Penyesuaian assertion cache bumping `v5.8.113`.
+  - `LATEST_UPDATE.md`: Dokumentasi riwayat pembaruan sistem.
+
+- **Quality Gates & Validasi Regresi:**
+  - `npm test`: Seluruh 298 / 298 assertion checks (plus 10 suite integrasi) lulus 100%.
+
+---
+
 # 02 November 2026 — Perbaikan Tuntas Layar TV Auto-Reload Sendiri: Anti-OOM Memory Purge, Remote RELOAD Guard, & Remote TV Red Button Protection (v5.8.112)
 
 - **Permintaan Pengguna:**
