@@ -1912,7 +1912,7 @@
                     judul: 'Arah Qiblat',
                     kategori: 'Pengukuran & Validasi',
                     deskripsi: 'Hasil pengecekkan arah qiblat pada hari Kamis, 16 Juli 2026 Jam: 16:27 WIB di Masjid Jami\' Al-Jihad.',
-                    gambar: 'https://lh3.googleusercontent.com/d/1gz4DoebfKp5yzfHGsKIEpnMrCarSOeqT',
+                    gambar: 'image/slides/qiblat_arah.webp',
                     urutan: 1,
                     durasi: 10,
                     aktif: true
@@ -1922,7 +1922,7 @@
                     judul: 'Qiblat Sertifikat',
                     kategori: 'Sertifikasi Resmi',
                     deskripsi: 'Sertifikasi Gerakan Nasional 1.148K Rasdhul Qiblat Kementerian Agama Republik Indonesia.',
-                    gambar: 'https://lh3.googleusercontent.com/d/1OyKik0jPEBysuNxbeidjwhyyPSK1gRpC',
+                    gambar: 'image/slides/qiblat_sertifikat.webp',
                     urutan: 2,
                     durasi: 10,
                     aktif: true
@@ -1932,7 +1932,7 @@
                     judul: 'Sistem Informasi Masjid KEMENAG (SIMAS)',
                     kategori: 'Legalitas & Perizinan',
                     deskripsi: 'Surat Tanda Daftar Masjid Jami\' Al Jihad terdaftar resmi di Kementerian Agama (KEMENAG) RI.',
-                    gambar: 'https://lh3.googleusercontent.com/d/1122sr2rKLDtj3cigAnbw1ggYcsJ_pB7s',
+                    gambar: 'image/slides/simas_kemenag.webp',
                     urutan: 3,
                     durasi: 10,
                     aktif: true
