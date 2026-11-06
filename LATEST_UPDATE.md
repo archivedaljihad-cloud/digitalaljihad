@@ -1,3 +1,30 @@
+# 06 November 2026 — Pembaruan Teks Footer Flyer Petugas Sholat Jum'at & Bumping Cache (v5.8.115)
+
+- **Permintaan Pengguna:**
+  - *"Dihalaman Petugas Sholat jum'at dibagian gambar flyer. Ganti teks dibagian bawah 'Sistem Informasi Digital (http://digitalaljihad.my.id)' menjadi 'Sistem Informasi Digital'"*
+
+- **Tindakan & Implementasi:**
+  1. **Pembaruan Canvas Flyer Petugas Sholat Jum'at (`web-statis/js/admin/admin-jumat.js`):**
+     - Mengubah teks baris ke-2 pada footer flyer dari `'Sistem Informasi Digital (http://digitalaljihad.my.id)'` menjadi `'Sistem Informasi Digital'`.
+     - Teks tetap dirender rapi, presisi dan simetris di tengah canvas (`X = 540`, `Y = 1466`, warna hijau toska muda `#A7F3D0`, font `600 15px "Poppins", "Segoe UI", sans-serif`).
+  2. **Bumping Versi Cache & SOP Zero-Stale Cache (v5.8.115):**
+     - Menaikkan versi script di `web-statis/admin.html`: `js/admin/admin-jumat.js?v=5.8.115`.
+     - Menaikkan `CACHE_NAME` di `web-statis/sw.js` menjadi `'aljihad-signage-v5.8.115'`.
+     - Memperbarui whitelist cache aktif di `web-statis/js/admin/admin-settings.js` menjadi `'aljihad-signage-v5.8.115'` agar cache lama langsung dibersihkan.
+     - Menyinkronkan assertion versi cache pada `scripts/test-engine.js`.
+  3. **Verifikasi Pengujian Regresi Otomatis (`npm test`):**
+     - Seluruh 298 / 298 assertion checks lulus 100% (sintaks, prayer-engine, keamanan RBAC, dan integritas cache).
+
+- **Berkas yang Diperbarui:**
+  - `web-statis/js/admin/admin-jumat.js`
+  - `web-statis/admin.html`
+  - `web-statis/sw.js`
+  - `web-statis/js/admin/admin-settings.js`
+  - `scripts/test-engine.js`
+  - `LATEST_UPDATE.md`
+
+---
+
 # 03 November 2026 — Integrasi 4 Skills Pilihan (frontend-design, tailwind-patterns, systematic-debugging, seo-audit) & Global Antigravity Config
 
 - **Permintaan Pengguna:**

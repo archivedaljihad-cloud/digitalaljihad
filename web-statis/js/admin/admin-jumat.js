@@ -694,10 +694,10 @@
             ctx.font = '700 17px "Poppins", "Segoe UI", sans-serif';
             ctx.fillText("Diterbitkan oleh DKM Masjid Jami' Al Jihad", 540, 1436);
 
-            // Baris 2: Sistem Informasi Digital (http://digitalaljihad.my.id)
+            // Baris 2: Sistem Informasi Digital
             ctx.fillStyle = '#A7F3D0';
             ctx.font = '600 15px "Poppins", "Segoe UI", sans-serif';
-            ctx.fillText('Sistem Informasi Digital (http://digitalaljihad.my.id)', 540, 1466);
+            ctx.fillText('Sistem Informasi Digital', 540, 1466);
             ctx.shadowBlur = 0;
 
             // Restore canvas transformation
