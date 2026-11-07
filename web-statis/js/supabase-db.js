@@ -225,7 +225,30 @@
         // =========================================================================
         _cache: {},
         _cacheTimestamps: {},
-        _cacheTTL: 10 * 60 * 1000, // 10 menit default TTL (invalidasi instan saat ada realtime event)
+        _cacheTTL: 120 * 60 * 1000, // 2 jam default fallback TTL (invalidasi instan saat ada realtime event)
+
+        // TTL Khusus per Jenis Data (Hierarkis / Tiered Sesuai Karakteristik Data)
+        _tableTTL: {
+            'jadwal_sholat': 24 * 60 * 60 * 1000,      // 24 Jam (Jadwal bulanan hisab/kemenag sangat statis)
+            'app_settings': 4 * 60 * 60 * 1000,        // 4 Jam (Pengaturan umum masjid & running text)
+            'settings': 4 * 60 * 60 * 1000,            // 4 Jam (Alias settings)
+            'sholat_jumat': 4 * 60 * 60 * 1000,        // 4 Jam (Petugas Jum'at diinput seminggu sekali)
+            'slides': 2 * 60 * 60 * 1000,              // 2 Jam (Daftar slide & poster brosur)
+            'keuangan': 2 * 60 * 60 * 1000,            // 2 Jam (Kas masjid diinput 1-2x seminggu)
+            'keuangan_kas_utama': 2 * 60 * 60 * 1000,  // 2 Jam
+            'keuangan_ambulance': 2 * 60 * 60 * 1000,  // 2 Jam
+            'program_infaq': 2 * 60 * 60 * 1000,       // 2 Jam
+            'donasi_infaq': 2 * 60 * 60 * 1000,        // 2 Jam
+            'pengumuman': 2 * 60 * 60 * 1000,          // 2 Jam
+            'pengumuman_jumat': 2 * 60 * 60 * 1000,    // 2 Jam
+            'undangan': 2 * 60 * 60 * 1000,            // 2 Jam
+            'ramadhan': 2 * 60 * 60 * 1000,            // 2 Jam
+            'qurban': 2 * 60 * 60 * 1000,              // 2 Jam
+            'kajian': 2 * 60 * 60 * 1000,              // 2 Jam
+            'agenda_rutin': 2 * 60 * 60 * 1000,        // 2 Jam
+            'idul_fitri': 4 * 60 * 60 * 1000,          // 4 Jam
+            'idul_adha': 4 * 60 * 60 * 1000            // 4 Jam
+        },
 
         invalidateCache(table = null) {
             if (!table) {
@@ -333,7 +356,8 @@
             } catch(e) {}
 
             const ts = this._cacheTimestamps[key] || 0;
-            if (this._cache[key] !== undefined && (Date.now() - ts) < this._cacheTTL) {
+            const effectiveTTL = (this._tableTTL && this._tableTTL[key]) || this._cacheTTL;
+            if (this._cache[key] !== undefined && (Date.now() - ts) < effectiveTTL) {
                 return this._cache[key];
             }
             return null;

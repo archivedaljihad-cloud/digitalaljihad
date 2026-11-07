@@ -1,3 +1,40 @@
+# 07 November 2026 — Optimasi In-Memory Cache TV Display & Egress Bandwidth Supabase (v5.8.116)
+
+- **Permintaan Pengguna:**
+  - *"Berikut pemakaian free kuota supabase untuk web ini. Tolong dianalisa proyeksi pemakaian kuota sampai sampai tgl 16 Nov dan 21 Nov saat quota direset."*
+  - *"Ya, saya setuju.Terapkan solusi anda tapi ubah interval sinkronisasi cadangan dari 3 menit menjadi 10 menit agar tidak terlalu lama"*
+
+- **Tindakan & Implementasi:**
+  1. **Analisa Matematis & Proyeksi Kuota Supabase Free Plan (5 GB Egress):**
+     - Menganalisa konsumsi harian baseline: 2.714 GB terpakai dalam 17 hari (~160 MB/hari).
+     - Proyeksi ke 16 Nov: Pemakaian mencapai 4.15 GB – 4.65 GB (Aman dari restriksi otomatis karena < 5 GB).
+     - Proyeksi ke 21 Nov (Reset Day): Tanpa optimasi berada di posisi kritis 4.95 GB – 5.20 GB (potensi over quota pada 18–20 Nov).
+  2. **Implementasi Tiered TTL di In-Memory Cache (`web-statis/js/supabase-db.js`):**
+     - Mengganti sistem cache flat 10 menit menjadi sistem kedaluwarsa bertingkat (*Tiered TTL*):
+       - `jadwal_sholat`: 24 Jam (Jadwal bulanan hisab/kemenag sangat statis).
+       - `app_settings` & `sholat_jumat`: 4 Jam (Pengaturan umum masjid & petugas Jum'at).
+       - `keuangan`, `keuangan_kas_utama`, `keuangan_ambulance`, `program_infaq`, `pengumuman`, `undangan`, `slides`, `ramadhan`, `qurban`: 2 Jam.
+     - Memperbarui fungsi `getCached(key)` agar menghitung `effectiveTTL` per jenis data secara dinamis.
+     - Menjamin kecepatan sinkronisasi: event Supabase Realtime (`postgres_changes` & `BroadcastChannel`) tetap menghapus cache seketika (<100ms) saat ada perubahan dari admin/operator.
+  3. **Penyesuaian Interval Background Fallback Sync (`web-statis/index.html`):**
+     - Mengubah interval `performBackgroundSync` dari 3 menit (180.000 ms) menjadi 10 menit (600.000 ms) sesuai arahan pengguna.
+  4. **Bumping Versi Cache & SOP Zero-Stale Cache (v5.8.116):**
+     - Menaikkan `CACHE_NAME` di `web-statis/sw.js` menjadi `'aljihad-signage-v5.8.116'`.
+     - Memperbarui whitelist cache aktif di `web-statis/js/admin/admin-settings.js` menjadi `'aljihad-signage-v5.8.116'` agar cache usang otomatis terhapus di seluruh perangkat.
+     - Menyinkronkan assertion versi cache pada `scripts/test-engine.js`.
+  5. **Verifikasi Pengujian Regresi Otomatis (`npm test`):**
+     - Seluruh 298 / 298 assertion checks lulus 100% tanpa regresi.
+
+- **Berkas yang Diperbarui:**
+  - `web-statis/js/supabase-db.js`
+  - `web-statis/index.html`
+  - `web-statis/sw.js`
+  - `web-statis/js/admin/admin-settings.js`
+  - `scripts/test-engine.js`
+  - `LATEST_UPDATE.md`
+
+---
+
 # 06 November 2026 — Pembaruan Teks Footer Flyer Petugas Sholat Jum'at & Bumping Cache (v5.8.115)
 
 - **Permintaan Pengguna:**
