@@ -1056,6 +1056,16 @@
                                 </span>
                             </div>
                         </div>
+                        <div id="tvInfaqPengeluaranBox" style="display:none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255, 215, 0, 0.35);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.94rem; margin-bottom: 4px;">
+                                <span style="color:#fca5a5; font-weight:700;"><i class="fas fa-arrow-circle-up mr-1"></i> Dana Terpakai</span>
+                                <span id="tvInfaqTotalPengeluaran" style="color:#fca5a5; font-weight:800; font-family:monospace;">Rp 0</span>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.94rem;">
+                                <span style="color:#93c5fd; font-weight:700;"><i class="fas fa-wallet mr-1"></i> Saldo Kas Program</span>
+                                <span id="tvInfaqSaldoProgram" style="color:#93c5fd; font-weight:800; font-family:monospace;">Rp 0</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1275,6 +1285,24 @@
 
             document.getElementById('valDonatur').textContent = (totalDonaturCount > 0 ? totalDonaturCount : (prog.total_donatur || 0)) + ' Donatur';
 
+            // Realisasi Pengeluaran Dana Program (tampilkan jika terdapat pengeluaran > 0)
+            let totalPengeluaran = 0;
+            try {
+                if (window.SupabaseDB && typeof SupabaseDB.getPengeluaranInfaq === 'function') {
+                    const pengeluaranList = await SupabaseDB.getPengeluaranInfaq(prog.id);
+                    if (Array.isArray(pengeluaranList) && pengeluaranList.length > 0) {
+                        totalPengeluaran = pengeluaranList.reduce((acc, p) => acc + (parseFloat(p.nominal) || 0), 0);
+                    }
+                }
+            } catch (e) {}
+            const saldoKasProgram = terkumpul - totalPengeluaran;
+            const pengeluaranBox = document.getElementById('tvInfaqPengeluaranBox');
+            const elPengeluaran = document.getElementById('tvInfaqTotalPengeluaran');
+            const elSaldoProgram = document.getElementById('tvInfaqSaldoProgram');
+            if (elPengeluaran) elPengeluaran.textContent = 'Rp ' + formatRupiah(totalPengeluaran);
+            if (elSaldoProgram) elSaldoProgram.textContent = (saldoKasProgram < 0 ? '- ' : '') + 'Rp ' + formatRupiah(Math.abs(saldoKasProgram));
+            if (pengeluaranBox) pengeluaranBox.style.display = totalPengeluaran > 0 ? 'block' : 'none';
+
             // Render Donatur List Dinamis (Urutan: yang terlama di atas, yang terbaru di paling bawah)
             const donaturContainer = document.getElementById('donaturList');
             const scrollWrapper = document.getElementById('donaturScrollWrapper');
@@ -1357,7 +1385,7 @@
                         if (msg.settings.sub_header) document.getElementById('sub-header').textContent = msg.settings.sub_header;
                     }
                     loadProgramInfaqData();
-                } else if (msg.type === 'DATA_UPDATED' && (msg.table === 'program_infaq' || msg.table === 'donasi_infaq' || msg.table === 'app_settings')) {
+                } else if (msg.type === 'DATA_UPDATED' && (msg.table === 'program_infaq' || msg.table === 'donasi_infaq' || msg.table === 'pengeluaran_infaq' || msg.table === 'app_settings')) {
                     loadProgramInfaqData();
                 } else if (msg.type === 'SYNC_INFAQ' || msg.type === 'UPDATE_SETTINGS' || msg.force_reload) {
                     loadProgramInfaqData();
@@ -1368,13 +1396,13 @@
             if (window.SupabaseDB && typeof SupabaseDB.onDataChange === 'function') {
                 SupabaseDB.onDataChange((payload) => {
                     const tbl = (payload.table || '').toLowerCase();
-                    if (tbl === 'program_infaq' || tbl === 'donasi_infaq' || tbl === 'app_settings') {
+                    if (tbl === 'program_infaq' || tbl === 'donasi_infaq' || tbl === 'pengeluaran_infaq' || tbl === 'app_settings') {
                         loadProgramInfaqData();
                     }
                 });
             } else if (window.SupabaseDB && typeof SupabaseDB.subscribeRealtime === 'function') {
                 SupabaseDB.subscribeRealtime((payload) => {
-                    if (payload.table === 'program_infaq' || payload.table === 'donasi_infaq' || payload.table === 'app_settings') {
+                    if (payload.table === 'program_infaq' || payload.table === 'donasi_infaq' || payload.table === 'pengeluaran_infaq' || payload.table === 'app_settings') {
                         loadProgramInfaqData();
                     }
                 });

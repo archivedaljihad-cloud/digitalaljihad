@@ -129,6 +129,34 @@
             }
             if (document.getElementById('cardJumlahDonatur')) document.getElementById('cardJumlahDonatur').textContent = `${jumlahDonatur} Orang/Hamba Allah`;
             if (document.getElementById('badgeCountDonatur')) document.getElementById('badgeCountDonatur').textContent = `${jumlahDonatur} Data`;
+            if (document.getElementById('badgeTabDonatur')) document.getElementById('badgeTabDonatur').textContent = jumlahDonatur;
+
+            // 6b. Hitung & Update Ringkasan Pengeluaran & Saldo Program
+            const pengeluaranList = (cachedPengeluaranInfaq || [])
+                .filter(p => p && p.program_infaq_id == currentProg.id)
+                .sort((a, b) => {
+                    const dateA = new Date(a.tanggal || 0).getTime();
+                    const dateB = new Date(b.tanggal || 0).getTime();
+                    if (dateA !== dateB) return dateA - dateB;
+                    return (parseInt(a.id) || 0) - (parseInt(b.id) || 0);
+                });
+            const totalPengeluaran = pengeluaranList.reduce((acc, p) => acc + (parseFloat(p.nominal) || 0), 0);
+            const saldoProgram = totalTerkumpul - totalPengeluaran;
+
+            if (document.getElementById('cardTotalPengeluaran')) document.getElementById('cardTotalPengeluaran').textContent = formatRupiah(totalPengeluaran);
+            if (document.getElementById('cardJumlahPengeluaranCount')) document.getElementById('cardJumlahPengeluaranCount').textContent = `${pengeluaranList.length} Transaksi Pengeluaran`;
+            if (document.getElementById('cardSaldoProgram')) {
+                const saldoEl = document.getElementById('cardSaldoProgram');
+                saldoEl.textContent = (saldoProgram < 0 ? '- ' : '') + formatRupiah(Math.abs(saldoProgram));
+                saldoEl.className = saldoProgram < 0 ? 'h5 mb-0 font-weight-bold text-danger' : 'h5 mb-0 font-weight-bold text-primary';
+            }
+            if (document.getElementById('cardSaldoProgramKet')) {
+                document.getElementById('cardSaldoProgramKet').textContent = saldoProgram < 0
+                    ? 'Pengeluaran melebihi dana terkumpul'
+                    : (totalPengeluaran > 0 ? `Sisa dana setelah pengeluaran (${formatRupiah(totalPengeluaran)})` : 'Dana tersedia siap pakai');
+            }
+            if (document.getElementById('badgeCountPengeluaran')) document.getElementById('badgeCountPengeluaran').textContent = `${pengeluaranList.length} Data`;
+            if (document.getElementById('badgeTabPengeluaran')) document.getElementById('badgeTabPengeluaran').textContent = pengeluaranList.length;
 
             // 7. Render Tabel Daftar Penerimaan Infaq Donatur
             const tbody = document.getElementById('tableDonaturInfaqBody');
@@ -181,6 +209,124 @@
                     }).join('');
                 }
             }
+
+            // 8. Render Tabel Daftar Pengeluaran Dana Program
+            const tbodyKeluar = document.getElementById('tablePengeluaranInfaqBody');
+            const tfootKeluar = document.getElementById('tablePengeluaranInfaqFoot');
+            if (tbodyKeluar) {
+                if (pengeluaranList.length === 0) {
+                    tbodyKeluar.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center py-5" style="background-color: #fffafa;">
+                                <i class="fas fa-receipt fa-3x mb-2 text-danger d-block" style="opacity: 0.65;"></i>
+                                <h6 class="font-weight-bold text-gray-800 mb-1" style="font-size: 1.05rem;">
+                                    Belum ada catatan pengeluaran dana untuk program ini
+                                </h6>
+                                <p class="text-gray-600 small mb-2 font-weight-500">
+                                    Klik tombol <span class="badge badge-danger px-2 py-1"><i class="fas fa-minus-circle mr-1"></i> Catat Pengeluaran</span> untuk mencatat realisasi pembelian atau pembayaran.
+                                </p>
+                            </td>
+                        </tr>
+                    `;
+                    if (tfootKeluar) tfootKeluar.innerHTML = '';
+                } else {
+                    tbodyKeluar.innerHTML = pengeluaranList.map((p, idx) => {
+                        const tglStr = formatDateIndo(p.tanggal);
+                        return `
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                                <td class="align-middle text-muted font-weight-bold" style="padding: 9px 6px; font-size: 0.84rem;">${idx + 1}</td>
+                                <td class="align-middle" style="white-space: nowrap; padding: 9px 8px; font-size: 0.85rem; color: #334155; font-weight: 600;">
+                                    <i class="far fa-calendar-alt text-danger mr-1" style="font-size: 0.8rem;"></i>${tglStr}
+                                </td>
+                                <td class="text-left align-middle" style="padding: 9px 10px;">
+                                    <span style="font-size: 0.88rem; font-weight: 700; color: #1e293b;">${escapeHtml(p.uraian || '-')}</span>
+                                </td>
+                                <td class="text-left align-middle" style="padding: 9px 10px;">
+                                    <span style="font-size: 0.85rem; font-weight: 600; color: #475569;">${escapeHtml(p.penerima || '-')}</span>
+                                </td>
+                                <td class="text-right align-middle" style="padding: 9px 10px; white-space: nowrap;">
+                                    <span style="font-size: 0.94rem; font-weight: 800; color: #dc2626;">- ${formatRupiah(p.nominal)}</span>
+                                </td>
+                                <td class="text-left align-middle" style="padding: 9px 10px;">
+                                    <span style="font-size: 0.84rem; color: #475569; font-weight: 500;">${escapeHtml(p.keterangan || '-')}</span>
+                                </td>
+                                <td class="align-middle" style="padding: 7px 6px; white-space: nowrap;">
+                                    <button class="btn btn-warning btn-sm p-0 shadow-sm mr-1.5" style="width: 28px; height: 28px; line-height: 28px; border-radius: 6px;" onclick="bukaModalEditPengeluaranInfaq(${p.id})" title="Edit Pengeluaran">
+                                        <i class="fas fa-edit text-dark" style="font-size: 0.76rem;"></i>
+                                    </button>
+                                    <button class="btn btn-danger btn-sm p-0 shadow-sm" style="width: 28px; height: 28px; line-height: 28px; border-radius: 6px;" onclick="hapusPengeluaranInfaq(${p.id})" title="Hapus Pengeluaran">
+                                        <i class="fas fa-trash" style="font-size: 0.76rem;"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+
+                    if (tfootKeluar) {
+                        tfootKeluar.innerHTML = `
+                            <tr style="background: #fef2f2; border-top: 2px solid #fecaca;">
+                                <td colspan="4" class="text-right font-weight-bold text-gray-800 py-2 px-3">TOTAL PENGELUARAN DANA PROGRAM :</td>
+                                <td class="text-right font-weight-bold text-danger py-2 px-3" style="font-size: 0.96rem;">- ${formatRupiah(totalPengeluaran)}</td>
+                                <td colspan="2" class="text-left font-weight-bold py-2 px-3 ${saldoProgram < 0 ? 'text-danger' : 'text-primary'}" style="font-size: 0.82rem;">
+                                    Saldo Tersedia: ${(saldoProgram < 0 ? '- ' : '') + formatRupiah(Math.abs(saldoProgram))}
+                                </td>
+                            </tr>
+                        `;
+                    }
+                }
+            }
+        }
+
+        // Switch Tab Menu Transaksi Program Infaq (Semua / Donasi Masuk / Pengeluaran)
+        function switchInfaqMenuTab(tab) {
+            const secDonasi = document.getElementById('sectionDonasiInfaq');
+            const secKeluar = document.getElementById('sectionPengeluaranInfaq');
+            const btnSemua = document.getElementById('btnTabInfaqSemua');
+            const btnMasuk = document.getElementById('btnTabInfaqMasuk');
+            const btnKeluar = document.getElementById('btnTabInfaqKeluar');
+
+            if (secDonasi) secDonasi.classList.toggle('d-none', tab === 'keluar');
+            if (secKeluar) secKeluar.classList.toggle('d-none', tab === 'masuk');
+
+            if (btnSemua) btnSemua.className = tab === 'semua' ? 'btn btn-primary font-weight-bold' : 'btn btn-outline-primary font-weight-bold';
+            if (btnMasuk) btnMasuk.className = tab === 'masuk' ? 'btn btn-success font-weight-bold' : 'btn btn-outline-success font-weight-bold';
+            if (btnKeluar) btnKeluar.className = tab === 'keluar' ? 'btn btn-danger font-weight-bold' : 'btn btn-outline-danger font-weight-bold';
+        }
+
+        function bukaFormCatatDonasi() {
+            const secDonasi = document.getElementById('sectionDonasiInfaq');
+            if (secDonasi && secDonasi.classList.contains('d-none')) {
+                switchInfaqMenuTab('masuk');
+            }
+            const colEl = document.getElementById('collapseCatatDonasi');
+            if (colEl && typeof $ !== 'undefined' && typeof $.fn.collapse === 'function') {
+                $('#collapseCatatDonasi').collapse('show');
+            }
+            setTimeout(() => {
+                const target = document.getElementById('donasiNama');
+                if (colEl) colEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                if (target && !target.disabled) target.focus();
+            }, 180);
+        }
+
+        function bukaFormCatatPengeluaran() {
+            const secKeluar = document.getElementById('sectionPengeluaranInfaq');
+            if (secKeluar && secKeluar.classList.contains('d-none')) {
+                switchInfaqMenuTab('keluar');
+            }
+            const tglEl = document.getElementById('pengeluaranInfaqTanggal');
+            if (tglEl && !tglEl.value) {
+                tglEl.value = new Date().toISOString().split('T')[0];
+            }
+            const colEl = document.getElementById('collapseCatatPengeluaran');
+            if (colEl && typeof $ !== 'undefined' && typeof $.fn.collapse === 'function') {
+                $('#collapseCatatPengeluaran').collapse('show');
+            }
+            setTimeout(() => {
+                const target = document.getElementById('pengeluaranInfaqUraian');
+                if (colEl) colEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                if (target) target.focus();
+            }, 180);
         }
 
         // Pindah Program Terpilih dari Dropdown Selector
@@ -432,6 +578,185 @@
                 filterKasTable();
             }
             alert(`Alhamdulillah, data donatur "${nama}" berhasil diperbarui.`);
+        }
+
+        // =====================================================================
+        // MANAJEMEN PENGELUARAN DANA PROGRAM INFAQ (TAMBAH, EDIT, HAPUS)
+        // =====================================================================
+        async function simpanPengeluaranInfaq() {
+            if (!selectedProgramInfaqId) {
+                alert('Pilih program penggalangan infaq terlebih dahulu!');
+                return;
+            }
+
+            const currentProg = (cachedProgramInfaq || []).find(p => p.id == selectedProgramInfaqId);
+            const tgl = document.getElementById('pengeluaranInfaqTanggal')?.value || new Date().toISOString().split('T')[0];
+            const uraian = document.getElementById('pengeluaranInfaqUraian')?.value.trim() || '';
+            const penerima = document.getElementById('pengeluaranInfaqPenerima')?.value.trim() || '';
+            const nominal = parseRupiahInput(document.getElementById('pengeluaranInfaqNominal')?.value);
+            const ket = document.getElementById('pengeluaranInfaqKeterangan')?.value.trim() || '';
+
+            if (!uraian) {
+                alert('Harap isi keperluan / uraian pengeluaran!');
+                document.getElementById('pengeluaranInfaqUraian')?.focus();
+                return;
+            }
+            if (!Number.isFinite(nominal) || nominal <= 0) {
+                alert('Harap isi nominal pengeluaran dengan benar!');
+                document.getElementById('pengeluaranInfaqNominal')?.focus();
+                return;
+            }
+
+            const btn = document.getElementById('btnSimpanPengeluaranInfaq');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...';
+            }
+
+            const newItem = {
+                id: Date.now(),
+                program_infaq_id: selectedProgramInfaqId,
+                tanggal: tgl,
+                uraian: uraian,
+                penerima: penerima,
+                nominal: nominal,
+                keterangan: ket,
+                created_at: new Date().toISOString()
+            };
+
+            const nextList = [...(cachedPengeluaranInfaq || []), newItem];
+            let cloudOk = false;
+            try {
+                if (window.SupabaseDB && typeof SupabaseDB.savePengeluaranInfaq === 'function') {
+                    cloudOk = await SupabaseDB.savePengeluaranInfaq(nextList);
+                }
+            } catch (e) {
+                cloudOk = false;
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-save mr-1"></i> Simpan Pengeluaran';
+                }
+            }
+
+            cachedPengeluaranInfaq = nextList;
+            localStorage.setItem('cached_pengeluaran_infaq', JSON.stringify(cachedPengeluaranInfaq));
+
+            if (window.SupabaseDB && typeof SupabaseDB.broadcastChange === 'function') {
+                SupabaseDB.broadcastChange('pengeluaran_infaq', 'INSERT', newItem, 'Petugas Infaq');
+                SupabaseDB.broadcastChange('program_infaq', 'UPDATE', { program_infaq_id: selectedProgramInfaqId }, 'Petugas Infaq');
+            }
+
+            if (document.getElementById('pengeluaranInfaqUraian')) document.getElementById('pengeluaranInfaqUraian').value = '';
+            if (document.getElementById('pengeluaranInfaqPenerima')) document.getElementById('pengeluaranInfaqPenerima').value = '';
+            if (document.getElementById('pengeluaranInfaqNominal')) document.getElementById('pengeluaranInfaqNominal').value = '';
+            if (document.getElementById('pengeluaranInfaqKeterangan')) document.getElementById('pengeluaranInfaqKeterangan').value = '';
+
+            renderProgramInfaqSection();
+            alert(cloudOk
+                ? `Alhamdulillah! Pengeluaran "${uraian}" sebesar ${formatRupiah(nominal)} berhasil dicatat dan disinkronkan ke Cloud & TV untuk "${currentProg ? currentProg.nama_program : 'Program Infaq'}".`
+                : `Pengeluaran "${uraian}" sebesar ${formatRupiah(nominal)} disimpan secara lokal (gagal sinkron ke Cloud Supabase, periksa koneksi internet).`);
+        }
+
+        function bukaModalEditPengeluaranInfaq(id) {
+            const item = (cachedPengeluaranInfaq || []).find(p => p.id == id);
+            if (!item) {
+                alert('Data pengeluaran tidak ditemukan.');
+                return;
+            }
+
+            if (document.getElementById('editPengeluaranInfaqId')) document.getElementById('editPengeluaranInfaqId').value = item.id;
+            if (document.getElementById('editPengeluaranInfaqProgramId')) document.getElementById('editPengeluaranInfaqProgramId').value = item.program_infaq_id || selectedProgramInfaqId || '';
+            if (document.getElementById('editPengeluaranInfaqTanggal')) document.getElementById('editPengeluaranInfaqTanggal').value = item.tanggal ? item.tanggal.split('T')[0] : new Date().toISOString().split('T')[0];
+            if (document.getElementById('editPengeluaranInfaqUraian')) document.getElementById('editPengeluaranInfaqUraian').value = item.uraian || '';
+            if (document.getElementById('editPengeluaranInfaqPenerima')) document.getElementById('editPengeluaranInfaqPenerima').value = item.penerima || '';
+            if (document.getElementById('editPengeluaranInfaqNominal')) document.getElementById('editPengeluaranInfaqNominal').value = Number(item.nominal || 0).toLocaleString('id-ID');
+            if (document.getElementById('editPengeluaranInfaqKeterangan')) document.getElementById('editPengeluaranInfaqKeterangan').value = item.keterangan || '';
+
+            $('#modalEditPengeluaranInfaq').modal('show');
+        }
+
+        async function simpanEditPengeluaranInfaq() {
+            const id = document.getElementById('editPengeluaranInfaqId')?.value;
+            if (!id) {
+                alert('ID data pengeluaran tidak valid.');
+                return;
+            }
+
+            const tgl = document.getElementById('editPengeluaranInfaqTanggal')?.value || new Date().toISOString().split('T')[0];
+            const uraian = document.getElementById('editPengeluaranInfaqUraian')?.value.trim() || '';
+            const penerima = document.getElementById('editPengeluaranInfaqPenerima')?.value.trim() || '';
+            const nominal = parseRupiahInput(document.getElementById('editPengeluaranInfaqNominal')?.value);
+            const ket = document.getElementById('editPengeluaranInfaqKeterangan')?.value.trim() || '';
+
+            if (!uraian) {
+                alert('Harap isi keperluan / uraian pengeluaran!');
+                return;
+            }
+            if (!Number.isFinite(nominal) || nominal <= 0) {
+                alert('Harap isi nominal pengeluaran dengan benar!');
+                return;
+            }
+
+            const nextList = (cachedPengeluaranInfaq || []).map(p => {
+                if (p.id == id) {
+                    return {
+                        ...p,
+                        tanggal: tgl,
+                        uraian: uraian,
+                        penerima: penerima,
+                        nominal: nominal,
+                        keterangan: ket,
+                        updated_at: new Date().toISOString()
+                    };
+                }
+                return p;
+            });
+
+            let cloudOk = false;
+            try {
+                if (window.SupabaseDB && typeof SupabaseDB.savePengeluaranInfaq === 'function') {
+                    cloudOk = await SupabaseDB.savePengeluaranInfaq(nextList);
+                }
+            } catch (e) {
+                cloudOk = false;
+            }
+
+            cachedPengeluaranInfaq = nextList;
+            localStorage.setItem('cached_pengeluaran_infaq', JSON.stringify(cachedPengeluaranInfaq));
+
+            if (window.SupabaseDB && typeof SupabaseDB.broadcastChange === 'function') {
+                SupabaseDB.broadcastChange('pengeluaran_infaq', 'UPDATE', { id, uraian, nominal }, 'Petugas Infaq');
+                SupabaseDB.broadcastChange('program_infaq', 'UPDATE', { program_infaq_id: selectedProgramInfaqId }, 'Petugas Infaq');
+            }
+
+            $('#modalEditPengeluaranInfaq').modal('hide');
+            renderProgramInfaqSection();
+            alert(cloudOk
+                ? `Data pengeluaran "${uraian}" berhasil diperbarui.`
+                : `Data pengeluaran "${uraian}" diperbarui lokal (sinkronisasi Cloud gagal).`);
+        }
+
+        async function hapusPengeluaranInfaq(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus catatan pengeluaran ini?')) return;
+
+            const nextList = (cachedPengeluaranInfaq || []).filter(p => p.id != id);
+            try {
+                if (window.SupabaseDB && typeof SupabaseDB.savePengeluaranInfaq === 'function') {
+                    await SupabaseDB.savePengeluaranInfaq(nextList);
+                }
+            } catch (e) {}
+
+            cachedPengeluaranInfaq = nextList;
+            localStorage.setItem('cached_pengeluaran_infaq', JSON.stringify(cachedPengeluaranInfaq));
+
+            if (window.SupabaseDB && typeof SupabaseDB.broadcastChange === 'function') {
+                SupabaseDB.broadcastChange('pengeluaran_infaq', 'DELETE', { id }, 'Petugas Infaq');
+                SupabaseDB.broadcastChange('program_infaq', 'UPDATE', { program_infaq_id: selectedProgramInfaqId }, 'Petugas Infaq');
+            }
+
+            renderProgramInfaqSection();
+            alert('Catatan pengeluaran berhasil dihapus.');
         }
 
         // =====================================================================
@@ -808,15 +1133,23 @@
 
             cachedProgramInfaq = cachedProgramInfaq.filter(p => p.id != id);
             cachedDonasiInfaq = (cachedDonasiInfaq || []).filter(d => d.program_infaq_id != id);
+            cachedPengeluaranInfaq = (cachedPengeluaranInfaq || []).filter(p => p.program_infaq_id != id);
             if (!cachedProgramInfaq.some(p => p.is_active)) {
                 cachedProgramInfaq[0].is_active = true;
             }
             selectedProgramInfaqId = cachedProgramInfaq[0].id;
             localStorage.setItem('cached_program_infaq', JSON.stringify(cachedProgramInfaq));
             localStorage.setItem('cached_donasi_infaq', JSON.stringify(cachedDonasiInfaq));
+            localStorage.setItem('cached_pengeluaran_infaq', JSON.stringify(cachedPengeluaranInfaq));
+            try {
+                if (window.SupabaseDB && typeof SupabaseDB.savePengeluaranInfaq === 'function') {
+                    await SupabaseDB.savePengeluaranInfaq(cachedPengeluaranInfaq);
+                }
+            } catch (e) {}
             if (window.SupabaseDB && typeof SupabaseDB.broadcastChange === 'function') {
                 SupabaseDB.broadcastChange('program_infaq', 'DELETE', { id }, 'Petugas Infaq');
                 SupabaseDB.broadcastChange('donasi_infaq', 'DELETE', { program_infaq_id: id }, 'Petugas Infaq');
+                SupabaseDB.broadcastChange('pengeluaran_infaq', 'DELETE', { program_infaq_id: id }, 'Petugas Infaq');
             }
             renderProgramInfaqSection();
             alert('Program penggalangan infaq berhasil dihapus.');
@@ -841,24 +1174,38 @@
                     if (dateA !== dateB) return dateA - dateB;
                     return (parseInt(a.id) || 0) - (parseInt(b.id) || 0);
                 });
+            const pengeluaranList = (cachedPengeluaranInfaq || [])
+                .filter(p => p && p.program_infaq_id == prog.id)
+                .sort((a, b) => {
+                    const dateA = new Date(a.tanggal || 0).getTime();
+                    const dateB = new Date(b.tanggal || 0).getTime();
+                    if (dateA !== dateB) return dateA - dateB;
+                    return (parseInt(a.id) || 0) - (parseInt(b.id) || 0);
+                });
             const targetDana = parseFloat(prog.target_dana) || 0;
             const totalTerkumpul = donasiList.reduce((acc, d) => acc + (parseFloat(d.nominal) || 0), 0);
+            const totalPengeluaran = pengeluaranList.reduce((acc, p) => acc + (parseFloat(p.nominal) || 0), 0);
+            const saldoProgram = totalTerkumpul - totalPengeluaran;
             const sisaDana = Math.max(0, targetDana - totalTerkumpul);
             const persentase = targetDana > 0 ? ((totalTerkumpul / targetDana) * 100).toFixed(1) : 0;
             const now = new Date();
             const tglCetak = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
 
             let csv = '\uFEFF'; // UTF-8 BOM agar rapi di Microsoft Excel
-            csv += `LAPORAN PENERIMAAN INFAQ & DONASI - MASJID JAMI' AL-JIHAD\r\n`;
+            csv += `LAPORAN PENERIMAAN & PENGELUARAN INFAQ - MASJID JAMI' AL-JIHAD\r\n`;
             csv += `Nama Program,"${prog.nama_program.replace(/"/g, '""')}"\r\n`;
             csv += `Target Penggalangan Dana,"Rp ${targetDana.toLocaleString('id-ID')}"\r\n`;
-            csv += `Total Dana Terkumpul,"Rp ${totalTerkumpul.toLocaleString('id-ID')}"\r\n`;
-            csv += `Sisa Kekurangan Dana,"Rp ${sisaDana.toLocaleString('id-ID')}"\r\n`;
+            csv += `Total Dana Terkumpul (Masuk),"Rp ${totalTerkumpul.toLocaleString('id-ID')}"\r\n`;
+            csv += `Total Pengeluaran Dana (Keluar),"Rp ${totalPengeluaran.toLocaleString('id-ID')}"\r\n`;
+            csv += `Saldo Dana Tersedia (Masuk - Keluar),"Rp ${saldoProgram.toLocaleString('id-ID')}"\r\n`;
+            csv += `Sisa Kekurangan Target,"Rp ${sisaDana.toLocaleString('id-ID')}"\r\n`;
             csv += `Persentase Pencapaian,"${persentase}%"\r\n`;
             csv += `Jumlah Donatur / Muhsinin,"${donasiList.length} Orang/Hamba Allah"\r\n`;
+            csv += `Jumlah Transaksi Pengeluaran,"${pengeluaranList.length} Transaksi"\r\n`;
             csv += `Status Tayang di TV,"${prog.is_active ? 'Aktif Tayang di TV' : 'Ditutup / Nonaktif'}"\r\n`;
             csv += `Tanggal Export,"${tglCetak}"\r\n\r\n`;
 
+            csv += `A. RINCIAN PENERIMAAN INFAQ / DONATUR\r\n`;
             csv += `No,Tanggal,Nama Donatur,Nominal (Rp),Keterangan / Niat Infaq\r\n`;
             donasiList.forEach((d, idx) => {
                 const tgl = d.tanggal || '-';
@@ -868,7 +1215,24 @@
                 csv += `${idx + 1},"${tgl}","${nama}",${nominal},"${ket}"\r\n`;
             });
 
-            csv += `\r\n,,,TOTAL PENERIMAAN TERKUMPUL,${totalTerkumpul}\r\n`;
+            csv += `,,,TOTAL PENERIMAAN TERKUMPUL,${totalTerkumpul}\r\n\r\n`;
+
+            csv += `B. RINCIAN PENGELUARAN DANA PROGRAM\r\n`;
+            csv += `No,Tanggal,Keperluan / Uraian Pengeluaran,Penerima / Vendor,Nominal (Rp),Catatan / Kwitansi\r\n`;
+            if (pengeluaranList.length === 0) {
+                csv += `-,Belum ada transaksi pengeluaran dana untuk program ini,-,-,-\r\n`;
+            } else {
+                pengeluaranList.forEach((p, idx) => {
+                    const tgl = p.tanggal || '-';
+                    const uraian = (p.uraian || '-').replace(/"/g, '""');
+                    const penerima = (p.penerima || '-').replace(/"/g, '""');
+                    const nominal = parseFloat(p.nominal) || 0;
+                    const ket = (p.keterangan || '-').replace(/"/g, '""');
+                    csv += `${idx + 1},"${tgl}","${uraian}","${penerima}",${nominal},"${ket}"\r\n`;
+                });
+            }
+            csv += `,,,,TOTAL PENGELUARAN DANA,${totalPengeluaran}\r\n`;
+            csv += `,,,,SALDO DANA PROGRAM TERSEDIA,${saldoProgram}\r\n`;
 
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -898,8 +1262,18 @@
                     if (dateA !== dateB) return dateA - dateB;
                     return (parseInt(a.id) || 0) - (parseInt(b.id) || 0);
                 });
+            const pengeluaranList = (cachedPengeluaranInfaq || [])
+                .filter(p => p && p.program_infaq_id == prog.id)
+                .sort((a, b) => {
+                    const dateA = new Date(a.tanggal || 0).getTime();
+                    const dateB = new Date(b.tanggal || 0).getTime();
+                    if (dateA !== dateB) return dateA - dateB;
+                    return (parseInt(a.id) || 0) - (parseInt(b.id) || 0);
+                });
             const targetDana = parseFloat(prog.target_dana) || 0;
             const totalTerkumpul = donasiList.reduce((acc, d) => acc + (parseFloat(d.nominal) || 0), 0);
+            const totalPengeluaran = pengeluaranList.reduce((acc, p) => acc + (parseFloat(p.nominal) || 0), 0);
+            const saldoProgram = totalTerkumpul - totalPengeluaran;
             const sisaDana = Math.max(0, targetDana - totalTerkumpul);
             const persentase = targetDana > 0 ? ((totalTerkumpul / targetDana) * 100).toFixed(1) : 0;
             const now = new Date();
@@ -926,6 +1300,25 @@
                             <td style="padding: 6px 8px; border: 1px solid #333;">${escapeHtml(nama)}</td>
                             <td style="text-align:right; padding: 6px 8px; border: 1px solid #333; font-weight: bold;">Rp ${nominal}</td>
                             <td style="padding: 6px 8px; border: 1px solid #333;">${escapeHtml(d.keterangan || '-')}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            let rowsKeluarHtml = '';
+            if (pengeluaranList.length === 0) {
+                rowsKeluarHtml = `<tr><td colspan="6" style="text-align:center; padding: 15px; color:#666;">Belum ada catatan pengeluaran dana untuk program ini.</td></tr>`;
+            } else {
+                rowsKeluarHtml = pengeluaranList.map((p, idx) => {
+                    const nominal = (parseFloat(p.nominal) || 0).toLocaleString('id-ID');
+                    return `
+                        <tr>
+                            <td style="text-align:center; padding: 6px 8px; border: 1px solid #333;">${idx + 1}</td>
+                            <td style="text-align:center; padding: 6px 8px; border: 1px solid #333;">${p.tanggal || '-'}</td>
+                            <td style="padding: 6px 8px; border: 1px solid #333;">${escapeHtml(p.uraian || '-')}</td>
+                            <td style="padding: 6px 8px; border: 1px solid #333;">${escapeHtml(p.penerima || '-')}</td>
+                            <td style="text-align:right; padding: 6px 8px; border: 1px solid #333; font-weight: bold; color: #b91c1c;">Rp ${nominal}</td>
+                            <td style="padding: 6px 8px; border: 1px solid #333;">${escapeHtml(p.keterangan || '-')}</td>
                         </tr>
                     `;
                 }).join('');
@@ -971,7 +1364,7 @@
                         <p class="kop-sub" style="font-size: 9pt;">Email: archived.aljihad@gmail.com | Situs Resmi: https://digitalaljihad.my.id</p>
                     </div>
 
-                    <div class="doc-title">LAPORAN PENERIMAAN INFAQ & DONASI KHUSUS</div>
+                    <div class="doc-title">LAPORAN PENERIMAAN & PENGELUARAN INFAQ KHUSUS</div>
                     <div class="doc-prog">Program: ${escapeHtml(prog.nama_program)}</div>
 
                     <table class="meta-table">
@@ -987,20 +1380,29 @@
                             <td style="font-weight: bold; color: #047857;">Total Dana Terkumpul</td>
                             <td>:</td>
                             <td style="font-weight: bold; color: #047857;">Rp ${totalTerkumpul.toLocaleString('id-ID')} (${persentase}%)</td>
-                            <td style="font-weight: bold;">Status Tayang TV</td>
+                            <td style="font-weight: bold; color: #b91c1c;">Total Pengeluaran</td>
                             <td>:</td>
-                            <td>${prog.is_active ? 'Aktif Tayang di TV' : 'Ditutup / Tidak Tayang'}</td>
+                            <td style="font-weight: bold; color: #b91c1c;">Rp ${totalPengeluaran.toLocaleString('id-ID')} (${pengeluaranList.length} trx)</td>
                         </tr>
                         <tr>
-                            <td style="font-weight: bold; color: ${sisaDana > 0 ? '#b91c1c' : '#047857'};">Sisa Kekurangan</td>
+                            <td style="font-weight: bold; color: #1d4ed8;">Saldo Dana Tersedia</td>
                             <td>:</td>
-                            <td style="font-weight: bold; color: ${sisaDana > 0 ? '#b91c1c' : '#047857'};">${sisaDana > 0 ? 'Rp ' + sisaDana.toLocaleString('id-ID') : 'Rp 0 (Target Terpenuhi)'}</td>
+                            <td style="font-weight: bold; color: #1d4ed8;">Rp ${saldoProgram.toLocaleString('id-ID')}</td>
                             <td style="font-weight: bold;">Tanggal Laporan</td>
                             <td>:</td>
                             <td>${tglCetak}</td>
                         </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: ${sisaDana > 0 ? '#b91c1c' : '#047857'};">Sisa Kekurangan Target</td>
+                            <td>:</td>
+                            <td style="font-weight: bold; color: ${sisaDana > 0 ? '#b91c1c' : '#047857'};">${sisaDana > 0 ? 'Rp ' + sisaDana.toLocaleString('id-ID') : 'Rp 0 (Target Terpenuhi)'}</td>
+                            <td style="font-weight: bold;">Status Tayang TV</td>
+                            <td>:</td>
+                            <td>${prog.is_active ? 'Aktif Tayang di TV' : 'Ditutup / Tidak Tayang'}</td>
+                        </tr>
                     </table>
 
+                    <div style="font-weight: bold; font-size: 10.5pt; margin-bottom: 6px; color: #047857;">A. RINCIAN PENERIMAAN INFAQ & DONASI</div>
                     <table class="table-donasi">
                         <thead>
                             <tr>
@@ -1016,6 +1418,33 @@
                             <tr class="total-row">
                                 <td colspan="3" style="text-align: right; text-transform: uppercase;">Total Penerimaan Infaq :</td>
                                 <td style="text-align: right; color: #047857;">Rp ${totalTerkumpul.toLocaleString('id-ID')}</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div style="font-weight: bold; font-size: 10.5pt; margin-bottom: 6px; color: #b91c1c;">B. RINCIAN PENGELUARAN DANA PROGRAM</div>
+                    <table class="table-donasi">
+                        <thead>
+                            <tr>
+                                <th style="width: 6%;">No</th>
+                                <th style="width: 14%;">Tanggal</th>
+                                <th style="width: 28%;">Keperluan / Uraian</th>
+                                <th style="width: 18%;">Penerima / Vendor</th>
+                                <th style="width: 18%;">Nominal Keluar</th>
+                                <th style="width: 16%;">Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsKeluarHtml}
+                            <tr class="total-row">
+                                <td colspan="4" style="text-align: right; text-transform: uppercase;">Total Pengeluaran Dana :</td>
+                                <td style="text-align: right; color: #b91c1c;">Rp ${totalPengeluaran.toLocaleString('id-ID')}</td>
+                                <td></td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="4" style="text-align: right; text-transform: uppercase;">Saldo Dana Tersedia (Masuk - Keluar) :</td>
+                                <td style="text-align: right; color: #1d4ed8;">Rp ${saldoProgram.toLocaleString('id-ID')}</td>
                                 <td></td>
                             </tr>
                         </tbody>

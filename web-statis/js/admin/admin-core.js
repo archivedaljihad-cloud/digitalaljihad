@@ -12,6 +12,7 @@
         var cachedQurbanData = [];
         var cachedProgramInfaq = [];
         var cachedDonasiInfaq = [];
+        var cachedPengeluaranInfaq = [];
         var selectedProgramInfaqId = null;
         var cachedQrisList = [];
         var uploadedQrisBase64 = null;
@@ -879,6 +880,8 @@
             if (jumTgl && !jumTgl.value) jumTgl.value = today;
             const donasiTgl = document.getElementById('donasiTanggal');
             if (donasiTgl && !donasiTgl.value) donasiTgl.value = today;
+            const pengeluaranInfaqTgl = document.getElementById('pengeluaranInfaqTanggal');
+            if (pengeluaranInfaqTgl && !pengeluaranInfaqTgl.value) pengeluaranInfaqTgl.value = today;
         }
 
         function formatDateIndo(dateStr) {

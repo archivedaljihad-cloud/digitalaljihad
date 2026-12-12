@@ -37,6 +37,7 @@
                     resUsersSettled,
                     resInfaqSettled,
                     resDonasiSettled,
+                    resPengeluaranInfaqSettled,
                     resQrisSettled,
                     resSlidesSettled
                 ] = await Promise.allSettled([
@@ -48,6 +49,7 @@
                     fetch(`${SUPABASE_CONFIG.url}/rest/v1/users?select=id,name,email,role_id`, { headers }),
                     fetch(`${SUPABASE_CONFIG.url}/rest/v1/program_infaq?order=id.desc`, { headers }),
                     fetch(`${SUPABASE_CONFIG.url}/rest/v1/donasi_infaq?order=tanggal.asc,id.asc`, { headers }),
+                    fetch(`${SUPABASE_CONFIG.url}/rest/v1/app_settings?key=eq.pengeluaran_infaq_list&select=value`, { headers }),
                     fetch(`${SUPABASE_CONFIG.url}/rest/v1/qris?order=id.asc`, { headers }),
                     fetch(`${SUPABASE_CONFIG.url}/rest/v1/slides?order=urutan.asc`, { headers })
                 ]);
@@ -661,6 +663,34 @@
             }
             if (!cachedDonasiInfaq) cachedDonasiInfaq = [];
             localStorage.setItem('cached_donasi_infaq', JSON.stringify(cachedDonasiInfaq));
+
+            // F3. Daftar Pengeluaran Dana Program Infaq
+            let cloudPengeluaranLoaded = false;
+            try {
+                if (resPengeluaranInfaqSettled && resPengeluaranInfaqSettled.status === 'fulfilled' && resPengeluaranInfaqSettled.value.ok) {
+                    const pRows = await resPengeluaranInfaqSettled.value.json();
+                    if (Array.isArray(pRows) && pRows.length > 0 && pRows[0].value !== undefined && pRows[0].value !== null) {
+                        const parsed = typeof pRows[0].value === 'string' ? JSON.parse(pRows[0].value) : pRows[0].value;
+                        if (Array.isArray(parsed)) {
+                            cachedPengeluaranInfaq = parsed;
+                            cloudPengeluaranLoaded = true;
+                        }
+                    } else if (Array.isArray(pRows) && pRows.length === 0) {
+                        cachedPengeluaranInfaq = [];
+                        cloudPengeluaranLoaded = true;
+                    }
+                }
+            } catch (err) {
+                console.warn('Gagal memuat pengeluaran infaq dari Supabase:', err);
+            }
+            if (!cloudPengeluaranLoaded) {
+                const localPengeluaran = localStorage.getItem('cached_pengeluaran_infaq');
+                if (localPengeluaran) {
+                    try { cachedPengeluaranInfaq = JSON.parse(localPengeluaran); } catch (e) {}
+                }
+            }
+            if (!Array.isArray(cachedPengeluaranInfaq)) cachedPengeluaranInfaq = [];
+            localStorage.setItem('cached_pengeluaran_infaq', JSON.stringify(cachedPengeluaranInfaq));
 
             if (!selectedProgramInfaqId && cachedProgramInfaq.length > 0) {
                 const active = cachedProgramInfaq.find(p => p.is_active === true);

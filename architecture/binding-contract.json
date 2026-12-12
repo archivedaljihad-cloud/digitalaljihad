@@ -71,6 +71,9 @@
     },
     "finance.fridayReport": {
       "type": "object"
+    },
+    "infaq.expenses": {
+      "type": "array"
     }
   },
   "forms": [
@@ -354,6 +357,106 @@
       "handler": "simpanDataPengumumanJumat",
       "sink": "SupabaseDB.savePengumumanJumat",
       "saveSelector": "#btnSimpanPengumumanJumat"
+    },
+    {
+      "file": "web-statis/admin.html",
+      "selector": "#pengeluaranInfaqTanggal",
+      "path": "infaq.expenses",
+      "mode": "manual",
+      "event": "click",
+      "handler": "simpanPengeluaranInfaq",
+      "sink": "SupabaseDB.savePengeluaranInfaq",
+      "saveSelector": "#btnSimpanPengeluaranInfaq"
+    },
+    {
+      "file": "web-statis/admin.html",
+      "selector": "#pengeluaranInfaqUraian",
+      "path": "infaq.expenses",
+      "mode": "manual",
+      "event": "click",
+      "handler": "simpanPengeluaranInfaq",
+      "sink": "SupabaseDB.savePengeluaranInfaq",
+      "saveSelector": "#btnSimpanPengeluaranInfaq"
+    },
+    {
+      "file": "web-statis/admin.html",
+      "selector": "#pengeluaranInfaqPenerima",
+      "path": "infaq.expenses",
+      "mode": "manual",
+      "event": "click",
+      "handler": "simpanPengeluaranInfaq",
+      "sink": "SupabaseDB.savePengeluaranInfaq",
+      "saveSelector": "#btnSimpanPengeluaranInfaq"
+    },
+    {
+      "file": "web-statis/admin.html",
+      "selector": "#pengeluaranInfaqNominal",
+      "path": "infaq.expenses",
+      "mode": "manual",
+      "event": "click",
+      "handler": "simpanPengeluaranInfaq",
+      "sink": "SupabaseDB.savePengeluaranInfaq",
+      "saveSelector": "#btnSimpanPengeluaranInfaq"
+    },
+    {
+      "file": "web-statis/admin.html",
+      "selector": "#pengeluaranInfaqKeterangan",
+      "path": "infaq.expenses",
+      "mode": "manual",
+      "event": "click",
+      "handler": "simpanPengeluaranInfaq",
+      "sink": "SupabaseDB.savePengeluaranInfaq",
+      "saveSelector": "#btnSimpanPengeluaranInfaq"
+    },
+    {
+      "file": "web-statis/admin.html",
+      "selector": "#editPengeluaranInfaqTanggal",
+      "path": "infaq.expenses",
+      "mode": "manual",
+      "event": "click",
+      "handler": "simpanEditPengeluaranInfaq",
+      "sink": "SupabaseDB.savePengeluaranInfaq",
+      "saveSelector": "#btnSimpanEditPengeluaranInfaq"
+    },
+    {
+      "file": "web-statis/admin.html",
+      "selector": "#editPengeluaranInfaqUraian",
+      "path": "infaq.expenses",
+      "mode": "manual",
+      "event": "click",
+      "handler": "simpanEditPengeluaranInfaq",
+      "sink": "SupabaseDB.savePengeluaranInfaq",
+      "saveSelector": "#btnSimpanEditPengeluaranInfaq"
+    },
+    {
+      "file": "web-statis/admin.html",
+      "selector": "#editPengeluaranInfaqPenerima",
+      "path": "infaq.expenses",
+      "mode": "manual",
+      "event": "click",
+      "handler": "simpanEditPengeluaranInfaq",
+      "sink": "SupabaseDB.savePengeluaranInfaq",
+      "saveSelector": "#btnSimpanEditPengeluaranInfaq"
+    },
+    {
+      "file": "web-statis/admin.html",
+      "selector": "#editPengeluaranInfaqNominal",
+      "path": "infaq.expenses",
+      "mode": "manual",
+      "event": "click",
+      "handler": "simpanEditPengeluaranInfaq",
+      "sink": "SupabaseDB.savePengeluaranInfaq",
+      "saveSelector": "#btnSimpanEditPengeluaranInfaq"
+    },
+    {
+      "file": "web-statis/admin.html",
+      "selector": "#editPengeluaranInfaqKeterangan",
+      "path": "infaq.expenses",
+      "mode": "manual",
+      "event": "click",
+      "handler": "simpanEditPengeluaranInfaq",
+      "sink": "SupabaseDB.savePengeluaranInfaq",
+      "saveSelector": "#btnSimpanEditPengeluaranInfaq"
     }
   ],
   "bindings": [
@@ -470,6 +573,18 @@
       "selector": "#tvKasSaldoAwal",
       "path": "finance.fridayReport",
       "renderer": "loadKasJumatData"
+    },
+    {
+      "file": "web-statis/slides/infaq.html",
+      "selector": "#tvInfaqTotalPengeluaran",
+      "path": "infaq.expenses",
+      "renderer": "renderSingleProgram"
+    },
+    {
+      "file": "web-statis/slides/infaq.html",
+      "selector": "#tvInfaqSaldoProgram",
+      "path": "infaq.expenses",
+      "renderer": "renderSingleProgram"
     }
   ]
 }

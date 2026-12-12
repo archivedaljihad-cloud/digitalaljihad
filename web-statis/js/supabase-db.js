@@ -239,6 +239,7 @@
             'keuangan_ambulance': 2 * 60 * 60 * 1000,  // 2 Jam
             'program_infaq': 2 * 60 * 60 * 1000,       // 2 Jam
             'donasi_infaq': 2 * 60 * 60 * 1000,        // 2 Jam
+            'pengeluaran_infaq': 2 * 60 * 60 * 1000,   // 2 Jam
             'pengumuman': 2 * 60 * 60 * 1000,          // 2 Jam
             'pengumuman_jumat': 2 * 60 * 60 * 1000,    // 2 Jam
             'undangan': 2 * 60 * 60 * 1000,            // 2 Jam
@@ -274,6 +275,14 @@
                     delete this._cache['keuangan_ambulance'];
                     delete this._cache['program_infaq'];
                     delete this._cache['donasi_infaq'];
+                    delete this._cache['pengeluaran_infaq'];
+                    delete this._cache['pengeluaran_infaq_all'];
+                    Object.keys(this._cache).forEach(k => {
+                        if (k.startsWith('donasi_infaq_') || k.startsWith('pengeluaran_infaq_')) {
+                            delete this._cache[k];
+                            delete this._cacheTimestamps[k];
+                        }
+                    });
                     delete this._cache['slides'];
                     delete this._cache['undangan'];
                     delete this._cache['pengumuman'];
@@ -293,6 +302,8 @@
                     delete this._cacheTimestamps['keuangan_ambulance'];
                     delete this._cacheTimestamps['program_infaq'];
                     delete this._cacheTimestamps['donasi_infaq'];
+                    delete this._cacheTimestamps['pengeluaran_infaq'];
+                    delete this._cacheTimestamps['pengeluaran_infaq_all'];
                     delete this._cacheTimestamps['slides'];
                     delete this._cacheTimestamps['undangan'];
                     delete this._cacheTimestamps['pengumuman'];
@@ -323,11 +334,21 @@
                     delete this._cache['jadwal_sholat'];
                     delete this._cacheTimestamps['jadwal_sholat'];
                 }
-                if (t === 'program_infaq' || t === 'donasi_infaq') {
+                if (t === 'program_infaq' || t === 'donasi_infaq' || t === 'pengeluaran_infaq') {
                     delete this._cache['program_infaq'];
                     delete this._cache['donasi_infaq'];
+                    delete this._cache['pengeluaran_infaq'];
+                    delete this._cache['pengeluaran_infaq_all'];
+                    Object.keys(this._cache).forEach(k => {
+                        if (k.startsWith('donasi_infaq_') || k.startsWith('pengeluaran_infaq_')) {
+                            delete this._cache[k];
+                            delete this._cacheTimestamps[k];
+                        }
+                    });
                     delete this._cacheTimestamps['program_infaq'];
                     delete this._cacheTimestamps['donasi_infaq'];
+                    delete this._cacheTimestamps['pengeluaran_infaq'];
+                    delete this._cacheTimestamps['pengeluaran_infaq_all'];
                 }
                 if (t === 'slides') {
                     delete this._cache['slides'];
@@ -1781,6 +1802,67 @@
         },
 
         /**
+         * Ambil daftar pengeluaran dana program infaq (disimpan terstruktur di app_settings key: pengeluaran_infaq_list)
+         */
+        async getPengeluaranInfaq(programId = null, forceRefresh = false) {
+            const cKey = programId ? ('pengeluaran_infaq_' + programId) : 'pengeluaran_infaq_all';
+            if (!forceRefresh) {
+                const cached = this.getCached(cKey);
+                if (cached) return cached;
+            }
+            let allList = null;
+            try {
+                const rows = await this.restFetch('app_settings?key=eq.pengeluaran_infaq_list&select=value');
+                if (Array.isArray(rows) && rows.length > 0 && rows[0].value !== undefined && rows[0].value !== null) {
+                    const parsed = typeof rows[0].value === 'string' ? JSON.parse(rows[0].value) : rows[0].value;
+                    if (Array.isArray(parsed)) {
+                        allList = parsed;
+                    }
+                }
+            } catch (err) {
+                console.warn('REST fallback pengeluaran_infaq_list:', err);
+            }
+            if (!Array.isArray(allList)) {
+                try {
+                    const cachedLocal = localStorage.getItem('cached_pengeluaran_infaq');
+                    allList = cachedLocal ? JSON.parse(cachedLocal) : [];
+                } catch (e) {
+                    allList = [];
+                }
+            }
+            if (!Array.isArray(allList)) allList = [];
+            try {
+                localStorage.setItem('cached_pengeluaran_infaq', JSON.stringify(allList));
+            } catch (e) {}
+            this.setCached('pengeluaran_infaq_all', allList);
+
+            const filtered = programId ? allList.filter(d => d && d.program_infaq_id == programId) : allList;
+            const sorted = [...filtered].sort((a, b) => {
+                const dateA = new Date(a.tanggal || 0).getTime();
+                const dateB = new Date(b.tanggal || 0).getTime();
+                if (dateA !== dateB) return dateA - dateB;
+                return (parseInt(a.id) || 0) - (parseInt(b.id) || 0);
+            });
+            this.setCached(cKey, sorted);
+            return sorted;
+        },
+
+        /**
+         * Simpan seluruh daftar pengeluaran dana program infaq ke Cloud Supabase & LocalStorage
+         */
+        async savePengeluaranInfaq(list) {
+            const cleanList = Array.isArray(list) ? list : [];
+            try {
+                localStorage.setItem('cached_pengeluaran_infaq', JSON.stringify(cleanList));
+            } catch (e) {}
+            const ok = await this.saveSettingItem('pengeluaran_infaq_list', cleanList);
+            this.invalidateCache('pengeluaran_infaq');
+            this.invalidateCache('program_infaq');
+            this.invalidateCache('settings');
+            return ok;
+        },
+
+        /**
          * Ambil jadwal Sholat Idul Fitri terbaru
          */
         async getIdulFitri(forceRefresh = false) {
@@ -2529,6 +2611,7 @@
                 'keuangan': 'SYNC_KEUANGAN',
                 'keuangan_ambulance': 'SYNC_AMBULANCE',
                 'program_infaq': 'SYNC_INFAQ',
+                'pengeluaran_infaq': 'SYNC_INFAQ',
                 'sholat_jumat': 'SYNC_JUMAT',
                 'app_settings': 'UPDATE_SETTINGS'
             };

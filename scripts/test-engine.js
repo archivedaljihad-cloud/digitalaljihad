@@ -477,7 +477,7 @@ assert(utamaContent.includes('font-size: 2.65rem;') && utamaContent.includes('.s
 assert(utamaContent.includes("'Urbanist'") && utamaContent.includes('font-weight: 700;'), 'slides/utama.html menggunakan font Urbanist Bold 700 untuk angka jam sholat');
 assert(utamaContent.includes('.npb-countdown') && utamaContent.includes('font-size: 19px;'), 'slides/utama.html memiliki font-size 19px untuk countdown sholat berikutnya');
 assert(utamaContent.includes('.sholat-card .waktu-sholat') && utamaContent.includes('font-size: 2.2rem;'), 'slides/utama.html memiliki font-size adaptif 2.2rem pada layar tablet <= 1024px');
-assert(swContent.includes('aljihad-signage-v5.8.116'), 'sw.js memiliki bumping versi cache terbaru v5.8.116');
+assert(swContent.includes('aljihad-signage-v5.8.117'), 'sw.js memiliki bumping versi cache terbaru v5.8.117');
 
 // -------------------------------------------------------------
 // 18. SLIDES JUMAT IMAM PHOTO BADGE 1-LINE FORMAT INTEGRITY
@@ -733,6 +733,22 @@ assert(indexHtml.includes('activePages.length <= 1'), 'index.html memproteksi SR
 assert(indexHtml.includes("document.visibilityState === 'hidden'"), 'index.html memproteksi SRE Watchdog saat tab background/sleep');
 const adminSettingsUpdated = fs.readFileSync(path.join(baseDir, 'js/admin/admin-settings.js'), 'utf8');
 assert(!adminSettingsUpdated.includes("SupabaseDB.broadcastChange('app_settings', 'RELOAD'"), 'admin-settings.js tidak lagi menyiarkan sinyal RELOAD saat pembersihan cache');
+
+// -------------------------------------------------------------
+// 30. PROGRAM INFAQ PENGELUARAN DANA & REALTIME TV SYNC INTEGRITY
+// -------------------------------------------------------------
+console.log('\n📌 [TEST 30] Program Infaq Pengeluaran Dana & Realtime TV Sync Integrity:');
+const adminInfaqJs = fs.readFileSync(path.join(baseDir, 'js/admin/admin-infaq.js'), 'utf8');
+const supabaseDbJs = fs.readFileSync(path.join(baseDir, 'js/supabase-db.js'), 'utf8');
+const slideInfaqHtml = fs.readFileSync(path.join(baseDir, 'slides/infaq.html'), 'utf8');
+assert(adminHtmlFresh.includes('id="cardTotalPengeluaran"') && adminHtmlFresh.includes('id="cardSaldoProgram"'), 'admin.html memiliki summary cards Total Pengeluaran & Saldo Program Infaq');
+assert(adminHtmlFresh.includes('id="collapseCatatPengeluaran"') && adminHtmlFresh.includes('id="tablePengeluaranInfaqBody"'), 'admin.html memiliki form dan tabel Daftar Pengeluaran Program Infaq');
+assert(adminHtmlFresh.includes('id="modalEditPengeluaranInfaq"'), 'admin.html memiliki modal Edit Data Pengeluaran Program Infaq');
+assert(adminInfaqJs.includes('simpanPengeluaranInfaq') && adminInfaqJs.includes('simpanEditPengeluaranInfaq') && adminInfaqJs.includes('hapusPengeluaranInfaq'), 'admin-infaq.js memiliki fungsi CRUD lengkap pengeluaran program infaq');
+assert(adminInfaqJs.includes('RINCIAN PENGELUARAN DANA PROGRAM'), 'admin-infaq.js menyertakan rincian pengeluaran & saldo pada Export CSV dan Cetak Laporan PDF');
+assert(supabaseDbJs.includes('getPengeluaranInfaq') && supabaseDbJs.includes('savePengeluaranInfaq'), 'supabase-db.js memiliki method getPengeluaranInfaq dan savePengeluaranInfaq');
+assert(slideInfaqHtml.includes('id="tvInfaqPengeluaranBox"') && slideInfaqHtml.includes('tvInfaqTotalPengeluaran'), 'slides/infaq.html mendukung penayangan realisasi pengeluaran & saldo kas program di TV');
+assert(indexHtml.includes("'pengeluaran_infaq'"), 'index.html mendukung sinkronisasi realtime tabel pengeluaran_infaq ke TV');
 
 // HASIL AKHIR
 // -------------------------------------------------------------

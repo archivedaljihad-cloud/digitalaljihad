@@ -1617,7 +1617,7 @@
                         window.settings = newSettings;
                         showOsd('Agenda terbaru diterima dari cloud');
                     });
-                } else if (table === 'program_infaq' || table === 'donasi_infaq') {
+                } else if (table === 'program_infaq' || table === 'donasi_infaq' || table === 'pengeluaran_infaq') {
                     masterRefresh = Promise.all([SupabaseDB.getSettings(), SupabaseDB.getProgramInfaq()]).then(([currSettings, progs]) => {
                         if (currSettings) settings = currSettings;
                         activePages = resolveActivePages(settings, progs);
@@ -1718,6 +1718,7 @@
                         'pengumuman_jumat': ['jumat', 'kas-jumat'],
                         'program_infaq': ['infaq', 'utama'],
                         'donasi_infaq': ['infaq', 'utama'],
+                        'pengeluaran_infaq': ['infaq', 'utama'],
                         'kajian': ['kajian', 'utama'],
                         'agenda_rutin': ['agenda-rutin', 'pengumuman', 'utama'],
                         'ramadhan': ['ramadhan', 'utama'],
