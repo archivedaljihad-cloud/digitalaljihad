@@ -1,3 +1,29 @@
+# 13 Desember 2026 — Peningkatan Kontras Warna "Saldo Kas Program" di Slide TV Infaq (v5.8.118)
+
+- **Permintaan Pengguna:**
+  - *"Ganti warna font untuk 'Saldo Kas Program' terlihat lebih kontras sehingga bisa menjadi perhatian yang melihat"*
+
+- **Tindakan & Implementasi:**
+  1. **Peningkatan Kontras Visual `Saldo Kas Program` & `Dana Terpakai` (`web-statis/slides/infaq.html`):**
+     - Mengganti warna biru pucat lama (`#93c5fd`) pada baris **Saldo Kas Program** menjadi kotak sorotan kontras tinggi (`#tvInfaqSaldoRow`):
+       - **Label (`#tvInfaqSaldoLabel`)**: Putih terang tegas (`#FFFFFF`, `font-weight: 800`) dengan ikon dompet berkilau.
+       - **Nominal (`#tvInfaqSaldoProgram`)**: `font-size: 1.18rem`, `font-weight: 900`:
+         - Saat saldo $\ge 0$: Teks hijau neon cerah (`#00FF88`) pada panel hijau transparan berbingkai `#00E676`.
+         - Saat saldo defisit ($< 0$): Teks putih murni (`#FFFFFF`) bercahaya pada panel merah peringatan berbingkai `#FF6B6B` agar langsung menjadi perhatian utama jamaah.
+     - Memperjelas kontras **Dana Terpakai** (`#FFB4B4` / `#FF8A80`, `font-size: 1.06rem`).
+  2. **Bumping Versi Cache & Pengujian Regresi (`v5.8.118`):**
+     - Menaikkan `CACHE_NAME` di `web-statis/sw.js`, whitelist pembersih cache di `web-statis/js/admin/admin-settings.js`, serta assertion versi cache di `scripts/test-engine.js` ke `aljihad-signage-v5.8.118`.
+     - Menjalankan `npm test` dengan seluruh 306 / 306 assertion checks lulus 100%.
+
+- **Berkas yang Diperbarui:**
+  - `web-statis/slides/infaq.html`
+  - `web-statis/sw.js`
+  - `web-statis/js/admin/admin-settings.js`
+  - `scripts/test-engine.js`
+  - `LATEST_UPDATE.md`
+
+---
+
 # 12 Desember 2026 — Penambahan Menu & Pencatatan Pengeluaran Dana Program Infaq (v5.8.117)
 
 - **Permintaan Pengguna:**

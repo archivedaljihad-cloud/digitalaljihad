@@ -1056,14 +1056,14 @@
                                 </span>
                             </div>
                         </div>
-                        <div id="tvInfaqPengeluaranBox" style="display:none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255, 215, 0, 0.35);">
-                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.94rem; margin-bottom: 4px;">
-                                <span style="color:#fca5a5; font-weight:700;"><i class="fas fa-arrow-circle-up mr-1"></i> Dana Terpakai</span>
-                                <span id="tvInfaqTotalPengeluaran" style="color:#fca5a5; font-weight:800; font-family:monospace;">Rp 0</span>
+                        <div id="tvInfaqPengeluaranBox" style="display:none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255, 215, 0, 0.45);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.98rem; margin-bottom: 6px; padding: 2px 4px;">
+                                <span style="color:#FFB4B4; font-weight:700; text-shadow: 0 1px 3px rgba(0,0,0,0.9);"><i class="fas fa-arrow-circle-up mr-1"></i> Dana Terpakai</span>
+                                <span id="tvInfaqTotalPengeluaran" style="color:#FF8A80; font-weight:800; font-family:monospace; font-size:1.06rem; text-shadow: 0 1px 4px rgba(0,0,0,0.95);">Rp 0</span>
                             </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.94rem;">
-                                <span style="color:#93c5fd; font-weight:700;"><i class="fas fa-wallet mr-1"></i> Saldo Kas Program</span>
-                                <span id="tvInfaqSaldoProgram" style="color:#93c5fd; font-weight:800; font-family:monospace;">Rp 0</span>
+                            <div id="tvInfaqSaldoRow" style="display:flex; justify-content:space-between; align-items:center; font-size:1.02rem; padding: 6px 10px; border-radius: 8px; background: rgba(255, 215, 0, 0.14); border: 1.5px solid #FFD700; box-shadow: 0 3px 12px rgba(0,0,0,0.5);">
+                                <span id="tvInfaqSaldoLabel" style="color:#FFFFFF; font-weight:800; text-shadow: 0 1px 4px rgba(0,0,0,0.95);"><i class="fas fa-wallet mr-1" style="color:#FFD700;"></i> Saldo Kas Program</span>
+                                <span id="tvInfaqSaldoProgram" style="color:#FFD700; font-weight:900; font-family:monospace; font-size:1.18rem; letter-spacing: 0.4px; text-shadow: 0 2px 5px rgba(0,0,0,0.98), 0 0 12px rgba(255,215,0,0.65);">Rp 0</span>
                             </div>
                         </div>
                     </div>
@@ -1298,9 +1298,36 @@
             const saldoKasProgram = terkumpul - totalPengeluaran;
             const pengeluaranBox = document.getElementById('tvInfaqPengeluaranBox');
             const elPengeluaran = document.getElementById('tvInfaqTotalPengeluaran');
+            const elSaldoRow = document.getElementById('tvInfaqSaldoRow');
+            const elSaldoLabel = document.getElementById('tvInfaqSaldoLabel');
             const elSaldoProgram = document.getElementById('tvInfaqSaldoProgram');
             if (elPengeluaran) elPengeluaran.textContent = 'Rp ' + formatRupiah(totalPengeluaran);
-            if (elSaldoProgram) elSaldoProgram.textContent = (saldoKasProgram < 0 ? '- ' : '') + 'Rp ' + formatRupiah(Math.abs(saldoKasProgram));
+            if (elSaldoProgram) {
+                elSaldoProgram.textContent = (saldoKasProgram < 0 ? '- ' : '') + 'Rp ' + formatRupiah(Math.abs(saldoKasProgram));
+                if (saldoKasProgram < 0) {
+                    elSaldoProgram.style.color = '#FFFFFF';
+                    elSaldoProgram.style.textShadow = '0 2px 5px rgba(0,0,0,0.98), 0 0 12px rgba(255,82,82,0.9)';
+                } else {
+                    elSaldoProgram.style.color = '#00FF88';
+                    elSaldoProgram.style.textShadow = '0 2px 5px rgba(0,0,0,0.98), 0 0 12px rgba(0,230,118,0.65)';
+                }
+            }
+            if (elSaldoRow) {
+                if (saldoKasProgram < 0) {
+                    elSaldoRow.style.background = 'rgba(220, 38, 38, 0.34)';
+                    elSaldoRow.style.borderColor = '#FF6B6B';
+                    elSaldoRow.style.boxShadow = '0 3px 14px rgba(220, 38, 38, 0.45)';
+                } else {
+                    elSaldoRow.style.background = 'rgba(0, 230, 118, 0.14)';
+                    elSaldoRow.style.borderColor = '#00E676';
+                    elSaldoRow.style.boxShadow = '0 3px 12px rgba(0, 230, 118, 0.30)';
+                }
+            }
+            if (elSaldoLabel) {
+                elSaldoLabel.style.color = '#FFFFFF';
+                const iconEl = elSaldoLabel.querySelector('i');
+                if (iconEl) iconEl.style.color = saldoKasProgram < 0 ? '#FFD700' : '#00FF88';
+            }
             if (pengeluaranBox) pengeluaranBox.style.display = totalPengeluaran > 0 ? 'block' : 'none';
 
             // Render Donatur List Dinamis (Urutan: yang terlama di atas, yang terbaru di paling bawah)
