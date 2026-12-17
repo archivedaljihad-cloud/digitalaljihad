@@ -230,6 +230,7 @@
         // TTL Khusus per Jenis Data (Hierarkis / Tiered Sesuai Karakteristik Data)
         _tableTTL: {
             'jadwal_sholat': 24 * 60 * 60 * 1000,      // 24 Jam (Jadwal bulanan hisab/kemenag sangat statis)
+            'slide_backgrounds_config': 24 * 60 * 60 * 1000, // 24 Jam (Background statis per halaman, invalidasi realtime jika diubah admin)
             'app_settings': 4 * 60 * 60 * 1000,        // 4 Jam (Pengaturan umum masjid & running text)
             'settings': 4 * 60 * 60 * 1000,            // 4 Jam (Alias settings)
             'sholat_jumat': 4 * 60 * 60 * 1000,        // 4 Jam (Petugas Jum'at diinput seminggu sekali)

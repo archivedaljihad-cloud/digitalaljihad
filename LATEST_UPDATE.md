@@ -1,3 +1,27 @@
+# 17 Desember 2026 — Pengurangan Background Rotasi Menjadi 1 Gambar Statis per Halaman & Optimasi Cache TTL (v5.8.122)
+
+- **Permintaan Pengguna:**
+  - *"saat ini di satu halaman saja, ada beberapa gambar background yang selalu berubah.Saya ingin mengurangi jumlah gambar background di setiap halaman agar kuota supabase saya lebih hemat dan aman"*
+
+- **Tindakan & Implementasi:**
+  1. **Penyederhanaan Background menjadi 1 Gambar Statis per Halaman (`web-statis/slides/*.html`):**
+     - Mengurangi array `backgroundImages` dari 6–11 gambar rotasi menjadi **1 gambar statis utama** (`BGR-0.webp` atau `BG2.webp`) pada 10 halaman slide TV: `agenda-rutin.html`, `ambulance.html`, `hikmah.html`, `infaq.html`, `keuangan-summary.html`, `keuangan.html`, `pengumuman.html`, `qris.html`, `slide.html`, dan `undangan.html`.
+     - Menjaga `setInterval` rotasi hanya aktif jika `backgroundImages.length > 1`, sehingga menghemat memori Smart TV, mempercepat rendering, dan menghilangkan preload/request gambar berulang.
+  2. **Optimasi Cache TTL 24 Jam untuk `slide_backgrounds_config` (`web-statis/js/supabase-db.js`):**
+     - Menambahkan `'slide_backgrounds_config': 24 * 60 * 60 * 1000` (24 Jam) ke `_tableTTL` agar pengecekan konfigurasi custom background tidak membebani egress Supabase (tetap tersinkron realtime via `BroadcastChannel` dan `postgres_changes` jika diubah Super Admin).
+  3. **Bumping Versi Cache & Pengujian Regresi (`v5.8.122`):**
+     - Menaikkan `CACHE_NAME` ke `aljihad-signage-v5.8.122` di `web-statis/sw.js`, `web-statis/js/admin/admin-settings.js`, dan `scripts/test-engine.js`.
+
+- **Berkas yang Diperbarui:**
+  - `web-statis/slides/agenda-rutin.html`, `ambulance.html`, `hikmah.html`, `infaq.html`, `keuangan-summary.html`, `keuangan.html`, `pengumuman.html`, `qris.html`, `slide.html`, `undangan.html`
+  - `web-statis/js/supabase-db.js`
+  - `web-statis/sw.js`
+  - `web-statis/js/admin/admin-settings.js`
+  - `scripts/test-engine.js`
+  - `LATEST_UPDATE.md`
+
+---
+
 # 17 Desember 2026 — Menu Pengaturan Background Halaman TV via Google Drive (Khusus Super Admin) (v5.8.121)
 
 - **Permintaan Pengguna:**

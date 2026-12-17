@@ -548,12 +548,7 @@
     <script>
         // Background Rotator Islami (Optimized WebP & Preloaded)
         const backgroundImages = [
-            "../image/display/background/BGR-0.webp",
-            "../image/display/background/BGR-1.webp",
-            "../image/display/background/BGR-2.webp",
-            "../image/display/background/BGR-3.webp",
-            "../image/display/background/BGR-4.webp",
-            "../image/display/background/BGR-5.webp"
+            "../image/display/background/BGR-0.webp"
         ];
         let currentBgIndex = 0;
         const bgEl = document.querySelector('.display-background') || document.body;
@@ -566,10 +561,10 @@
             bgEl.style.setProperty('background-repeat', 'no-repeat', 'important');
             bgEl.style.setProperty('background-image', `url('${backgroundImages[0]}')`, 'important');
 
-            setInterval(() => {
+            if (backgroundImages.length > 1) { setInterval(() => {
                 currentBgIndex = (currentBgIndex + 1) % backgroundImages.length;
                 bgEl.style.setProperty('background-image', `url('${backgroundImages[currentBgIndex]}')`, 'important');
-            }, 12000);
+            }, 12000); }
         }
 
         // Jam & Tanggal Standar Masjid
