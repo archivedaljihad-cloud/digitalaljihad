@@ -136,13 +136,37 @@
 
         .infaq-title-badge i { color: #ffd700; font-size: 1.48rem; }
 
-        /* 4 STAT PILLS */
+        /* 4 / 5 STAT PILLS */
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
             margin-bottom: 6px;
             flex-shrink: 0;
+        }
+
+        .summary-grid.has-saldo {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .summary-grid.has-saldo .stat-pill {
+            padding: 6px 10px;
+            gap: 8px;
+        }
+
+        .summary-grid.has-saldo .stat-pill .icon-box {
+            width: 40px;
+            height: 40px;
+            font-size: 1.25rem;
+        }
+
+        .summary-grid.has-saldo .stat-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-grid.has-saldo .stat-value {
+            font-size: 1.12rem;
         }
 
         .stat-pill {
@@ -171,6 +195,26 @@
         .stat-pill.terkumpul .icon-box { background: rgba(0, 230, 118, 0.25); color: #00e676; border: 1px solid rgba(0, 230, 118, 0.4); }
         .stat-pill.kekurangan .icon-box { background: rgba(255, 82, 82, 0.25); color: #ff5252; border: 1px solid rgba(255, 82, 82, 0.4); }
         .stat-pill.donatur .icon-box { background: rgba(255, 215, 0, 0.25); color: #ffd700; border: 1px solid rgba(255, 215, 0, 0.4); }
+        .stat-pill.saldo {
+            background: rgba(0, 230, 118, 0.14);
+            border: 1.5px solid #00E676;
+            box-shadow: 0 4px 14px rgba(0, 230, 118, 0.28);
+        }
+        .stat-pill.saldo .icon-box {
+            background: rgba(0, 230, 118, 0.25);
+            color: #00FF88;
+            border: 1px solid rgba(0, 230, 118, 0.55);
+        }
+        .stat-pill.saldo.is-deficit {
+            background: rgba(220, 38, 38, 0.34);
+            border: 1.5px solid #FF6B6B;
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.45);
+        }
+        .stat-pill.saldo.is-deficit .icon-box {
+            background: rgba(255, 82, 82, 0.28);
+            color: #FFD700;
+            border: 1px solid rgba(255, 107, 107, 0.7);
+        }
 
         /* Efek Denyut Pelan (Slow Breathing Pulse) khusus Kotak Persegi Kecil Target (Icon Box dengan bulatan-bulatan) */
         @keyframes pulseTargetIconBox {
@@ -282,6 +326,9 @@
         .stat-pill.terkumpul .stat-value { color: #ffffff; text-shadow: 0 0 12px rgba(255, 255, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.9); }
         .stat-pill.kekurangan .stat-value { color: #ff5252; text-shadow: 0 0 10px rgba(255, 82, 82, 0.45), 0 2px 4px rgba(0, 0, 0, 0.9); }
         .stat-pill.donatur .stat-value { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.9); }
+        .stat-pill.saldo .stat-label { color: #FFFFFF; font-weight: 800; }
+        .stat-pill.saldo .stat-value { color: #00FF88; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.98), 0 0 12px rgba(0, 230, 118, 0.65); }
+        .stat-pill.saldo.is-deficit .stat-value { color: #FFFFFF; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.98), 0 0 12px rgba(255, 82, 82, 0.9); }
 
         /* PROGRESS BAR BESAR & MEWAH SESUAI ILUSTRASI GAMBAR 2 */
         .progress-section {
@@ -782,6 +829,21 @@
             .stat-value {
                 font-size: 1.08rem;
             }
+            .summary-grid.has-saldo .stat-pill {
+                padding: 4px 8px;
+                gap: 6px;
+            }
+            .summary-grid.has-saldo .stat-pill .icon-box {
+                width: 34px;
+                height: 34px;
+                font-size: 1.08rem;
+            }
+            .summary-grid.has-saldo .stat-label {
+                font-size: 0.66rem;
+            }
+            .summary-grid.has-saldo .stat-value {
+                font-size: 0.98rem;
+            }
             .progress-section {
                 margin-bottom: 6px;
             }
@@ -930,8 +992,8 @@
                     </div>
                 </div>
 
-                <!-- 4 KARTU STAT PILLS -->
-                <div class="summary-grid">
+                <!-- 4 / 5 KARTU STAT PILLS -->
+                <div class="summary-grid" id="infaqSummaryGrid">
                     <div class="stat-pill target">
                         <div class="icon-box"><i class="fas fa-bullseye"></i></div>
                         <div class="stat-info">
@@ -958,6 +1020,13 @@
                         <div class="stat-info">
                             <span class="stat-label">Total Donatur</span>
                             <span class="stat-value" id="valDonatur">142 Donatur</span>
+                        </div>
+                    </div>
+                    <div class="stat-pill saldo" id="tvInfaqSaldoPill" style="display:none;">
+                        <div class="icon-box"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label" id="tvInfaqSaldoLabel">Saldo Kas Program</span>
+                            <span class="stat-value" id="tvInfaqSaldoProgram">Rp 0</span>
                         </div>
                     </div>
                 </div>
@@ -1057,13 +1126,9 @@
                             </div>
                         </div>
                         <div id="tvInfaqPengeluaranBox" style="display:none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255, 215, 0, 0.45);">
-                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.98rem; margin-bottom: 6px; padding: 2px 4px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.98rem; padding: 2px 4px;">
                                 <span style="color:#FFB4B4; font-weight:700; text-shadow: 0 1px 3px rgba(0,0,0,0.9);"><i class="fas fa-arrow-circle-up mr-1"></i> Dana Terpakai</span>
                                 <span id="tvInfaqTotalPengeluaran" style="color:#FF8A80; font-weight:800; font-family:monospace; font-size:1.06rem; text-shadow: 0 1px 4px rgba(0,0,0,0.95);">Rp 0</span>
-                            </div>
-                            <div id="tvInfaqSaldoRow" style="display:flex; justify-content:space-between; align-items:center; font-size:1.02rem; padding: 6px 10px; border-radius: 8px; background: rgba(255, 215, 0, 0.14); border: 1.5px solid #FFD700; box-shadow: 0 3px 12px rgba(0,0,0,0.5);">
-                                <span id="tvInfaqSaldoLabel" style="color:#FFFFFF; font-weight:800; text-shadow: 0 1px 4px rgba(0,0,0,0.95);"><i class="fas fa-wallet mr-1" style="color:#FFD700;"></i> Saldo Kas Program</span>
-                                <span id="tvInfaqSaldoProgram" style="color:#FFD700; font-weight:900; font-family:monospace; font-size:1.18rem; letter-spacing: 0.4px; text-shadow: 0 2px 5px rgba(0,0,0,0.98), 0 0 12px rgba(255,215,0,0.65);">Rp 0</span>
                             </div>
                         </div>
                     </div>
@@ -1296,39 +1361,24 @@
                 }
             } catch (e) {}
             const saldoKasProgram = terkumpul - totalPengeluaran;
+            const summaryGrid = document.getElementById('infaqSummaryGrid');
             const pengeluaranBox = document.getElementById('tvInfaqPengeluaranBox');
             const elPengeluaran = document.getElementById('tvInfaqTotalPengeluaran');
-            const elSaldoRow = document.getElementById('tvInfaqSaldoRow');
-            const elSaldoLabel = document.getElementById('tvInfaqSaldoLabel');
+            const elSaldoPill = document.getElementById('tvInfaqSaldoPill');
             const elSaldoProgram = document.getElementById('tvInfaqSaldoProgram');
+            const showSaldo = totalPengeluaran > 0;
             if (elPengeluaran) elPengeluaran.textContent = 'Rp ' + formatRupiah(totalPengeluaran);
             if (elSaldoProgram) {
                 elSaldoProgram.textContent = (saldoKasProgram < 0 ? '- ' : '') + 'Rp ' + formatRupiah(Math.abs(saldoKasProgram));
-                if (saldoKasProgram < 0) {
-                    elSaldoProgram.style.color = '#FFFFFF';
-                    elSaldoProgram.style.textShadow = '0 2px 5px rgba(0,0,0,0.98), 0 0 12px rgba(255,82,82,0.9)';
-                } else {
-                    elSaldoProgram.style.color = '#00FF88';
-                    elSaldoProgram.style.textShadow = '0 2px 5px rgba(0,0,0,0.98), 0 0 12px rgba(0,230,118,0.65)';
-                }
             }
-            if (elSaldoRow) {
-                if (saldoKasProgram < 0) {
-                    elSaldoRow.style.background = 'rgba(220, 38, 38, 0.34)';
-                    elSaldoRow.style.borderColor = '#FF6B6B';
-                    elSaldoRow.style.boxShadow = '0 3px 14px rgba(220, 38, 38, 0.45)';
-                } else {
-                    elSaldoRow.style.background = 'rgba(0, 230, 118, 0.14)';
-                    elSaldoRow.style.borderColor = '#00E676';
-                    elSaldoRow.style.boxShadow = '0 3px 12px rgba(0, 230, 118, 0.30)';
-                }
+            if (elSaldoPill) {
+                elSaldoPill.style.display = showSaldo ? 'flex' : 'none';
+                elSaldoPill.classList.toggle('is-deficit', saldoKasProgram < 0);
             }
-            if (elSaldoLabel) {
-                elSaldoLabel.style.color = '#FFFFFF';
-                const iconEl = elSaldoLabel.querySelector('i');
-                if (iconEl) iconEl.style.color = saldoKasProgram < 0 ? '#FFD700' : '#00FF88';
+            if (summaryGrid) {
+                summaryGrid.classList.toggle('has-saldo', showSaldo);
             }
-            if (pengeluaranBox) pengeluaranBox.style.display = totalPengeluaran > 0 ? 'block' : 'none';
+            if (pengeluaranBox) pengeluaranBox.style.display = showSaldo ? 'block' : 'none';
 
             // Render Donatur List Dinamis (Urutan: yang terlama di atas, yang terbaru di paling bawah)
             const donaturContainer = document.getElementById('donaturList');

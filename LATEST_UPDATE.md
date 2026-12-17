@@ -1,3 +1,27 @@
+# 17 Desember 2026 — Pemindahan Posisi "Saldo Kas Program" ke Baris Atas Sejajar Stat Pills di Slide TV Infaq (v5.8.119)
+
+- **Permintaan Pengguna:**
+  - *"Pindahkan posisi Saldo Kas Program ke bagian atas, sejajar dengan TARGET DAN, TERKUMPU,KEKURANGAN,TOTAL DONATUR paling kanan"*
+
+- **Tindakan & Implementasi:**
+  1. **Pemindahan Kartu `Saldo Kas Program` ke Baris Atas (`.summary-grid` / `#infaqSummaryGrid`) (`web-statis/slides/infaq.html`):**
+     - Menambahkan kartu stat ke-5 (`#tvInfaqSaldoPill`, class `.stat-pill.saldo`) tepat di posisi paling kanan sejajar dengan **Target Dana**, **Terkumpul**, **Kekurangan**, dan **Total Donatur**.
+     - Menambahkan class dinamis `.summary-grid.has-saldo` (`grid-template-columns: repeat(5, 1fr)`) dengan penyesuaian padding, ukuran ikon, dan font agar 5 kolom tetap proporsional dan rapi di layar TV (termasuk layar 1366px / tinggi $\le 850$px).
+     - Mempertahankan kontras tinggi: hijau neon (`#00FF88` / `#00E676`) saat saldo $\ge 0$ dan panel merah peringatan (`.is-deficit`, `#FF6B6B` / `#FFFFFF`) saat saldo defisit ($< 0$).
+     - Menghapus baris duplikat `Saldo Kas Program` dari kotak kanan bawah (`#tvInfaqPengeluaranBox`), sehingga kotak tersebut kini fokus menampilkan **Dana Terpakai** (`#tvInfaqTotalPengeluaran`).
+  2. **Bumping Versi Cache & Pengujian Regresi (`v5.8.119`):**
+     - Menaikkan `CACHE_NAME` di `web-statis/sw.js`, whitelist pembersih cache di `web-statis/js/admin/admin-settings.js`, serta assertion versi cache di `scripts/test-engine.js` ke `aljihad-signage-v5.8.119`.
+     - Menjalankan `npm test` dengan seluruh 306 / 306 assertion checks lulus 100%.
+
+- **Berkas yang Diperbarui:**
+  - `web-statis/slides/infaq.html`
+  - `web-statis/sw.js`
+  - `web-statis/js/admin/admin-settings.js`
+  - `scripts/test-engine.js`
+  - `LATEST_UPDATE.md`
+
+---
+
 # 13 Desember 2026 — Peningkatan Kontras Warna "Saldo Kas Program" di Slide TV Infaq (v5.8.118)
 
 - **Permintaan Pengguna:**
