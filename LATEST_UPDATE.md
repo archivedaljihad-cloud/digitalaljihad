@@ -1,3 +1,32 @@
+# 17 Desember 2026 — Menu Pengaturan Background Halaman TV via Google Drive (Khusus Super Admin) (v5.8.121)
+
+- **Permintaan Pengguna:**
+  - *"Ya.buatkan menu pengaturan background di Panel Admin seperti Cara 2, tapi hanya bisa di buka di dashboard superadmin saja.Unutk user petugas dan bendahara tidak perlu di tampilkan."*
+
+- **Tindakan & Implementasi:**
+  1. **Menu & View Khusus Super Admin (`web-statis/admin.html`, `web-statis/js/admin/admin-core.js`, `web-statis/js/admin/admin-backgrounds.js`):**
+     - Menambahkan item menu `#nav-backgrounds` di dalam blok sidebar `<div data-role="admin">` (**Kontrol Super Admin**) dan view `#view-backgrounds` (`data-role="admin"`), sehingga **hanya muncul dan dapat diakses oleh Super Admin** (tersembunyi dan terblokir otomatis bagi user **Petugas** dan **Bendahara**).
+     - Menambahkan guard RBAC di `switchAdminSection()` dan `applyCurrentUserState()` pada `admin-core.js`.
+     - Membuat modul baru `web-statis/js/admin/admin-backgrounds.js` yang menampilkan pengaturan background untuk **Global Default (`all`)** serta seluruh **22 halaman slide TV** (`utama`, `infaq`, `keuangan`, `keuangan-summary`, `jumat`, `kas-jumat`, `kajian`, `agenda-rutin`, `pengumuman`, `ambulance`, `qris`, `slide`, `undangan`, `hikmah`, `yasin`, `ramadhan`, `qurban`, `idul-fitri`, `idul-adha`, `live-mekah`, `live-madinah`, `live-mimbar`).
+     - Mendukung konversi otomatis link Google Drive (`/file/d/<ID>`, `?id=<ID>`) menjadi `https://lh3.googleusercontent.com/d/<ID>`, mendukung multi-link (dipisah baris baru/koma) untuk efek rotasi otomatis, serta dilengkapi live thumbnail preview dan tombol Reset per halaman.
+  2. **Penyimpanan Cloud & Sinkronisasi Realtime ke Seluruh Slide TV (`web-statis/js/supabase-db.js`):**
+     - Menambahkan `SupabaseDB.convertGoogleDriveImageUrl()`, `SupabaseDB.getSlideBackgrounds()`, dan `SupabaseDB.saveSlideBackgrounds()` yang tersimpan di tabel Supabase `app_settings` (`key: 'slide_backgrounds_config'`) beserta fallback `localStorage` (`cached_slide_backgrounds_config`).
+     - Menambahkan `SupabaseDB.initCustomSlideBackgroundObserver()` yang otomatis aktif di seluruh `/slides/*.html` untuk merender `#customSlideBgLayer` di atas background bawaan dan di bawah overlay/konten, serta mendengarkan pembaruan realtime tanpa perlu reload manual.
+  3. **Bumping Versi Cache & Pengujian Regresi (`v5.8.121`):**
+     - Menaikkan `CACHE_NAME` ke `aljihad-signage-v5.8.121` di `web-statis/sw.js` dan `web-statis/js/admin/admin-settings.js`, serta menambahkan `[TEST 31]` di `scripts/test-engine.js`.
+
+- **Berkas yang Diperbarui / Ditambahkan:**
+  - `web-statis/js/admin/admin-backgrounds.js` (Baru)
+  - `web-statis/js/supabase-db.js`
+  - `web-statis/js/admin/admin-core.js`
+  - `web-statis/js/admin/admin-settings.js`
+  - `web-statis/admin.html`
+  - `web-statis/sw.js`
+  - `scripts/test-engine.js`
+  - `LATEST_UPDATE.md`
+
+---
+
 # 17 Desember 2026 — Efek Denyut pada Kotak "Saldo Kas Program" di Slide TV Infaq (v5.8.120)
 
 - **Permintaan Pengguna:**

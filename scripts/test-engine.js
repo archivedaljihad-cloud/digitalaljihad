@@ -477,7 +477,7 @@ assert(utamaContent.includes('font-size: 2.65rem;') && utamaContent.includes('.s
 assert(utamaContent.includes("'Urbanist'") && utamaContent.includes('font-weight: 700;'), 'slides/utama.html menggunakan font Urbanist Bold 700 untuk angka jam sholat');
 assert(utamaContent.includes('.npb-countdown') && utamaContent.includes('font-size: 19px;'), 'slides/utama.html memiliki font-size 19px untuk countdown sholat berikutnya');
 assert(utamaContent.includes('.sholat-card .waktu-sholat') && utamaContent.includes('font-size: 2.2rem;'), 'slides/utama.html memiliki font-size adaptif 2.2rem pada layar tablet <= 1024px');
-assert(swContent.includes('aljihad-signage-v5.8.120'), 'sw.js memiliki bumping versi cache terbaru v5.8.120');
+assert(swContent.includes('aljihad-signage-v5.8.121'), 'sw.js memiliki bumping versi cache terbaru v5.8.121');
 
 // -------------------------------------------------------------
 // 18. SLIDES JUMAT IMAM PHOTO BADGE 1-LINE FORMAT INTEGRITY
@@ -749,6 +749,15 @@ assert(adminInfaqJs.includes('RINCIAN PENGELUARAN DANA PROGRAM'), 'admin-infaq.j
 assert(supabaseDbJs.includes('getPengeluaranInfaq') && supabaseDbJs.includes('savePengeluaranInfaq'), 'supabase-db.js memiliki method getPengeluaranInfaq dan savePengeluaranInfaq');
 assert(slideInfaqHtml.includes('id="tvInfaqPengeluaranBox"') && slideInfaqHtml.includes('tvInfaqTotalPengeluaran'), 'slides/infaq.html mendukung penayangan realisasi pengeluaran & saldo kas program di TV');
 assert(indexHtml.includes("'pengeluaran_infaq'"), 'index.html mendukung sinkronisasi realtime tabel pengeluaran_infaq ke TV');
+
+// -------------------------------------------------------------
+// 31. PENGATURAN BACKGROUND HALAMAN TV (KHUSUS SUPER ADMIN)
+// -------------------------------------------------------------
+console.log('\n📌 [TEST 31] Pengaturan Background Halaman TV (Super Admin RBAC & Drive Sync):');
+const adminBackgroundsJs = fs.readFileSync(path.join(baseDir, 'js/admin/admin-backgrounds.js'), 'utf8');
+assert(adminHtmlFresh.includes('id="nav-backgrounds"') && adminHtmlFresh.includes('id="view-backgrounds" class="section-view" data-role="admin"'), 'admin.html memiliki menu & view Background Halaman TV terproteksi data-role="admin"');
+assert(adminBackgroundsJs.includes('simpanPengaturanBackground') && adminBackgroundsJs.includes('renderBackgroundSettingsView'), 'admin-backgrounds.js memiliki fungsi render dan simpan background halaman TV');
+assert(supabaseDbJs.includes('getSlideBackgrounds') && supabaseDbJs.includes('saveSlideBackgrounds') && supabaseDbJs.includes('initCustomSlideBackgroundObserver'), 'supabase-db.js mendukung getSlideBackgrounds, saveSlideBackgrounds, dan observer realtime slide TV');
 
 // HASIL AKHIR
 // -------------------------------------------------------------

@@ -632,8 +632,13 @@
             // Tentukan View default jika peran bendahara
             if (user.role === 'bendahara') {
                 const activeView = document.querySelector('.section-view.active');
-                if (activeView && (activeView.id === 'view-jadwal-sholat' || activeView.id === 'view-sholat-jumat' || activeView.id === 'view-rotasi-tv' || activeView.id === 'view-running-text' || activeView.id === 'view-users' || activeView.id === 'view-settings')) {
+                if (activeView && (activeView.id === 'view-jadwal-sholat' || activeView.id === 'view-sholat-jumat' || activeView.id === 'view-rotasi-tv' || activeView.id === 'view-running-text' || activeView.id === 'view-users' || activeView.id === 'view-settings' || activeView.id === 'view-backgrounds')) {
                     switchAdminSection('keuangan');
+                }
+            } else if (user.role === 'petugas') {
+                const activeView = document.querySelector('.section-view.active');
+                if (activeView && (activeView.id === 'view-qris' || activeView.id === 'view-users' || activeView.id === 'view-settings' || activeView.id === 'view-backgrounds')) {
+                    switchAdminSection('dashboard');
                 }
             }
 
@@ -698,7 +703,7 @@
             // Guard: Batasi akses menu QRIS & Super Admin khusus peran admin
             const currentUser = (typeof AdminAuth !== 'undefined') ? AdminAuth.getCurrentUser() : null;
             const currentRole = currentUser ? (currentUser.role || 'petugas') : 'petugas';
-            if (sectionName === 'qris' && currentRole !== 'admin') {
+            if ((sectionName === 'qris' || sectionName === 'backgrounds' || sectionName === 'users' || sectionName === 'settings') && currentRole !== 'admin') {
                 sectionName = (currentRole === 'bendahara') ? 'keuangan' : 'dashboard';
             }
 
@@ -727,6 +732,8 @@
                 renderProgramInfaqSection();
             } else if (sectionName === 'qris') {
                 renderQrisTable();
+            } else if (sectionName === 'backgrounds') {
+                if (typeof renderBackgroundSettingsView === 'function') renderBackgroundSettingsView();
             } else if (sectionName === 'remote-tv') {
                 initRemoteControlView();
             } else if (sectionName === 'agenda-rutin') {

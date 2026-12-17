@@ -1863,6 +1863,189 @@
         },
 
         /**
+         * Konversi URL Google Drive (share link / view / open?id=) menjadi direct image URL (lh3.googleusercontent.com)
+         */
+        convertGoogleDriveImageUrl(url) {
+            if (!url || typeof url !== 'string') return '';
+            const trimmed = url.trim();
+            if (!trimmed) return '';
+            const match = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)
+                || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/)
+                || trimmed.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://lh3.googleusercontent.com/d/${match[1]}`;
+            }
+            return trimmed;
+        },
+
+        /**
+         * Ambil konfigurasi custom background per halaman TV (app_settings key: slide_backgrounds_config)
+         */
+        async getSlideBackgrounds(forceRefresh = false) {
+            if (!forceRefresh) {
+                const cached = this.getCached('slide_backgrounds_config');
+                if (cached) return cached;
+            }
+            let configObj = null;
+            try {
+                const rows = await this.restFetch('app_settings?key=eq.slide_backgrounds_config&select=value');
+                if (Array.isArray(rows) && rows.length > 0 && rows[0].value !== undefined && rows[0].value !== null) {
+                    const parsed = typeof rows[0].value === 'string' ? JSON.parse(rows[0].value) : rows[0].value;
+                    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                        configObj = parsed;
+                    }
+                }
+            } catch (err) {
+                console.warn('REST fallback slide_backgrounds_config:', err);
+            }
+            if (!configObj) {
+                try {
+                    const cachedLocal = localStorage.getItem('cached_slide_backgrounds_config');
+                    const parsedLocal = cachedLocal ? JSON.parse(cachedLocal) : null;
+                    if (parsedLocal && typeof parsedLocal === 'object' && !Array.isArray(parsedLocal)) {
+                        configObj = parsedLocal;
+                    }
+                } catch (e) {}
+            }
+            if (!configObj) configObj = {};
+            try {
+                localStorage.setItem('cached_slide_backgrounds_config', JSON.stringify(configObj));
+            } catch (e) {}
+            this.setCached('slide_backgrounds_config', configObj);
+            return configObj;
+        },
+
+        /**
+         * Simpan konfigurasi custom background per halaman TV ke Cloud Supabase & LocalStorage
+         */
+        async saveSlideBackgrounds(configMap) {
+            const cleanMap = {};
+            if (configMap && typeof configMap === 'object') {
+                Object.keys(configMap).forEach(slug => {
+                    const rawVal = configMap[slug];
+                    const list = Array.isArray(rawVal)
+                        ? rawVal
+                        : (typeof rawVal === 'string' ? rawVal.split(/[\n,]+/) : []);
+                    const converted = list
+                        .map(u => this.convertGoogleDriveImageUrl(u))
+                        .filter(Boolean);
+                    if (converted.length > 0) {
+                        cleanMap[slug] = converted;
+                    }
+                });
+            }
+            try {
+                localStorage.setItem('cached_slide_backgrounds_config', JSON.stringify(cleanMap));
+            } catch (e) {}
+            const ok = await this.saveSettingItem('slide_backgrounds_config', cleanMap);
+            this.invalidateCache('slide_backgrounds_config');
+            this.invalidateCache('settings');
+            if (typeof this.broadcastChange === 'function') {
+                this.broadcastChange('app_settings', 'UPDATE', { key: 'slide_backgrounds_config', value: cleanMap }, 'Admin Background');
+            }
+            return ok;
+        },
+
+        /**
+         * Terapkan custom background dari Supabase secara otomatis pada halaman /slides/*.html
+         */
+        initCustomSlideBackgroundObserver() {
+            try {
+                if (typeof window === 'undefined' || !window.location) return;
+                const path = (window.location.pathname || '').toLowerCase();
+                const match = path.match(/\/slides\/([a-z0-9_-]+)(?:\.html)?$/i);
+                if (!match || !match[1]) return;
+                const slideSlug = match[1].toLowerCase();
+
+                let bgRotateTimer = null;
+                let bgCurrentIdx = 0;
+
+                const applyUrls = (urls) => {
+                    if (bgRotateTimer) {
+                        clearInterval(bgRotateTimer);
+                        bgRotateTimer = null;
+                    }
+                    const existing = document.getElementById('customSlideBgLayer');
+                    if (!Array.isArray(urls) || urls.length === 0) {
+                        if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+                        return;
+                    }
+
+                    let layer = existing;
+                    if (!layer) {
+                        layer = document.createElement('div');
+                        layer.id = 'customSlideBgLayer';
+                        const overlayEl = document.querySelector('.display-overlay');
+                        const hasDisplayBg = !!document.querySelector('.display-background');
+                        layer.style.cssText = [
+                            'position: fixed !important',
+                            'inset: 0 !important',
+                            'pointer-events: none !important',
+                            `z-index: ${hasDisplayBg ? '-10' : '-1'} !important`,
+                            'background-size: cover !important',
+                            'background-position: center center !important',
+                            'background-repeat: no-repeat !important',
+                            'transition: background-image 1.5s ease-in-out !important'
+                        ].join(';');
+                        if (overlayEl && overlayEl.parentNode) {
+                            overlayEl.parentNode.insertBefore(layer, overlayEl);
+                        } else if (document.body) {
+                            document.body.insertBefore(layer, document.body.firstChild);
+                        }
+                    }
+
+                    const normalized = urls.map(u => this.convertGoogleDriveImageUrl(u)).filter(Boolean);
+                    if (normalized.length === 0) {
+                        if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+                        return;
+                    }
+                    normalized.forEach(src => { const img = new Image(); img.src = src; });
+                    bgCurrentIdx = 0;
+                    layer.style.setProperty('background-image', `url('${normalized[0]}')`, 'important');
+                    if (normalized.length > 1) {
+                        bgRotateTimer = setInterval(() => {
+                            bgCurrentIdx = (bgCurrentIdx + 1) % normalized.length;
+                            layer.style.setProperty('background-image', `url('${normalized[bgCurrentIdx]}')`, 'important');
+                        }, 12000);
+                    }
+                };
+
+                const loadAndApply = async (forceRefresh = false) => {
+                    try {
+                        const cfg = await this.getSlideBackgrounds(forceRefresh);
+                        const pageUrls = (cfg && Array.isArray(cfg[slideSlug]) && cfg[slideSlug].length > 0)
+                            ? cfg[slideSlug]
+                            : ((cfg && Array.isArray(cfg.all) && cfg.all.length > 0) ? cfg.all : []);
+                        applyUrls(pageUrls);
+                    } catch (e) {}
+                };
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', () => loadAndApply(false));
+                } else {
+                    loadAndApply(false);
+                }
+
+                if (typeof this.onRealtimeChange === 'function') {
+                    this.onRealtimeChange((evt) => {
+                        if (!evt) return;
+                        if (evt.table === 'app_settings' && (!evt.payload || !evt.payload.key || evt.payload.key === 'slide_backgrounds_config')) {
+                            this.invalidateCache('slide_backgrounds_config');
+                            loadAndApply(true);
+                        }
+                    });
+                }
+
+                window.addEventListener('storage', (e) => {
+                    if (e && e.key === 'cached_slide_backgrounds_config') {
+                        this.invalidateCache('slide_backgrounds_config');
+                        loadAndApply(false);
+                    }
+                });
+            } catch (e) {}
+        },
+
+        /**
          * Ambil jadwal Sholat Idul Fitri terbaru
          */
         async getIdulFitri(forceRefresh = false) {
@@ -3280,6 +3463,11 @@
     // Jalankan auto-cleanup ringan saat inisialisasi
     try {
         SupabaseDB.cleanupObsoleteCache();
+    } catch(e) {}
+
+    // Jalankan observer custom background per halaman slide TV
+    try {
+        SupabaseDB.initCustomSlideBackgroundObserver();
     } catch(e) {}
 
     window.SupabaseDB = SupabaseDB;

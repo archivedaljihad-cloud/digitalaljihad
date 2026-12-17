@@ -1530,6 +1530,13 @@
                     </a>
                 </li>
 
+                <li class="nav-item" id="nav-backgrounds">
+                    <a class="nav-link" href="javascript:void(0)" onclick="switchAdminSection('backgrounds')">
+                        <i class="fas fa-fw fa-image"></i>
+                        <span>Background Halaman TV</span>
+                    </a>
+                </li>
+
                 <li class="nav-item" id="nav-users">
                     <a class="nav-link" href="javascript:void(0)" onclick="switchAdminSection('users')">
                         <i class="fas fa-fw fa-users-cog"></i>
@@ -6084,6 +6091,42 @@ Kepada para Jamaah semuanya, apabila khatib sudah naik mimbar dimohon untuk tida
 
 
                     <!-- ==========================================
+                         VIEW 9B: PENGATURAN BACKGROUND HALAMAN TV (SUPER ADMIN)
+                         ========================================== -->
+                    <div id="view-backgrounds" class="section-view" data-role="admin">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-4" style="gap: 10px;">
+                            <div>
+                                <h4 class="font-weight-bold text-gray-800 mb-1">
+                                    <i class="fas fa-image text-success mr-2"></i> Pengaturan Background Halaman TV
+                                </h4>
+                                <p class="text-muted mb-0" style="font-size: 13px;">
+                                    Ganti background setiap halaman display TV menggunakan gambar dari Google Drive (Khusus Super Admin).
+                                </p>
+                            </div>
+                            <button type="button" class="btn btn-success font-weight-bold shadow-sm" id="btnSaveBackgrounds" onclick="simpanPengaturanBackground()" style="border-radius: 10px; padding: 8px 20px;">
+                                <i class="fas fa-save mr-1"></i> Simpan Semua Background
+                            </button>
+                        </div>
+
+                        <div class="alert alert-info border-left-info shadow-sm mb-4" style="border-left: 4px solid #0284c7; background: #f0f9ff; color: #0c4a6e; font-size: 13px;">
+                            <div class="font-weight-bold mb-1"><i class="fab fa-google-drive mr-1"></i> Panduan Penggunaan Link Google Drive:</div>
+                            <ul class="mb-0 pl-3">
+                                <li>Pastikan izin file gambar di Google Drive disetel ke <strong>"Siapa saja yang memiliki link" (Anyone with the link) &rarr; Pelihat (Viewer)</strong>.</li>
+                                <li>Cukup salin dan tempel link Share Google Drive biasa (contoh: <code>https://drive.google.com/file/d/.../view</code>), sistem akan otomatis mengonversinya menjadi gambar siap tampil.</li>
+                                <li>Untuk halaman yang ingin memiliki <strong>efek rotasi beberapa background</strong>, masukkan beberapa link (pisahkan dengan baris baru / Enter). Kosongkan kolom jika ingin memakai background bawaan sistem.</li>
+                            </ul>
+                        </div>
+
+                        <div id="backgroundsListContainer">
+                            <div class="text-center py-5 text-muted">
+                                <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
+                                <div>Memuat daftar halaman TV...</div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- ==========================================
                          VIEW 10: PENGATURAN APLIKASI (SUPER ADMIN)
                          ========================================== -->
                     <div id="view-settings" class="section-view">
@@ -7888,14 +7931,14 @@ Kepada para Jamaah semuanya, apabila khatib sudah naik mimbar dimohon untuk tida
     <script src="vendor/flatpickr/flatpickr.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js?v=5.8.99"></script>
-    <script src="js/supabase-db.js?v=5.8.117"></script>
+    <script src="js/supabase-db.js?v=5.8.121"></script>
     <script src="js/admin-auth.js?v=5.8.99"></script>
     <script src="js/gemini-ai.js?v=5.8.99"></script>
 
         <!-- ======================================================= -->
     <!-- MODULARISASI PANEL ADMIN SCRIPTS (AL-JIHAD SIGNAGE)     -->
     <!-- ======================================================= -->
-    <script src="js/admin/admin-core.js?v=5.8.117"></script>
+    <script src="js/admin/admin-core.js?v=5.8.121"></script>
     <script src="js/admin/admin-data-loader.js?v=5.8.117"></script>
     <script src="js/admin/admin-users.js?v=5.8.111"></script>
     <script src="js/admin/admin-kas.js?v=5.8.111"></script>
@@ -7907,7 +7950,8 @@ Kepada para Jamaah semuanya, apabila khatib sudah naik mimbar dimohon untuk tida
     <script src="js/admin/admin-jadwal-sholat.js?v=5.8.111"></script>
     <script src="js/admin/admin-running-text.js?v=5.8.111"></script>
     <script src="js/admin/admin-yasin.js?v=5.8.111"></script>
-    <script src="js/admin/admin-settings.js?v=5.8.111"></script>
+    <script src="js/admin/admin-settings.js?v=5.8.121"></script>
+    <script src="js/admin/admin-backgrounds.js?v=5.8.121"></script>
     <script src="js/admin/admin-ai.js?v=5.8.111"></script>
     <script src="js/admin/admin-qurban.js?v=5.8.111"></script>
     <script src="js/admin/admin-ramadhan.js?v=5.8.111"></script>
