@@ -1,3 +1,24 @@
+# 17 Desember 2026 — Efek Denyut pada Kotak "Saldo Kas Program" di Slide TV Infaq (v5.8.120)
+
+- **Permintaan Pengguna:**
+  - *"Dikotak SALDO KAS PROGRAM tambahkan efek denyut"*
+
+- **Tindakan & Implementasi:**
+  1. **Animasi Efek Denyut Kotak `Saldo Kas Program` (`web-statis/slides/infaq.html`):**
+     - Menambahkan keyframe `pulseSaldoCard` & `pulseSaldoIconBox` (irama `2.4s` hijau neon `#00FF88` saat saldo $\ge 0$) serta `pulseSaldoDeficitCard` & `pulseSaldoDeficitIconBox` (irama `2.0s` merah peringatan `#FF8A80` / `#FF6B6B` saat defisit $< 0$) pada `.stat-pill.saldo` dan ikon dompetnya.
+  2. **Bumping Versi Cache & Pengujian Regresi (`v5.8.120`):**
+     - Menaikkan `CACHE_NAME` di `web-statis/sw.js`, whitelist pembersih cache di `web-statis/js/admin/admin-settings.js`, serta assertion versi cache di `scripts/test-engine.js` ke `aljihad-signage-v5.8.120`.
+     - Menjalankan `npm test` dengan seluruh 306 / 306 assertion checks lulus 100%.
+
+- **Berkas yang Diperbarui:**
+  - `web-statis/slides/infaq.html`
+  - `web-statis/sw.js`
+  - `web-statis/js/admin/admin-settings.js`
+  - `scripts/test-engine.js`
+  - `LATEST_UPDATE.md`
+
+---
+
 # 17 Desember 2026 — Pemindahan Posisi "Saldo Kas Program" ke Baris Atas Sejajar Stat Pills di Slide TV Infaq (v5.8.119)
 
 - **Permintaan Pengguna:**

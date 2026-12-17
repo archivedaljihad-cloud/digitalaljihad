@@ -305,6 +305,73 @@
             will-change: transform, filter, color;
         }
 
+        /* Efek Denyut Khusus Kotak Saldo Kas Program (Hijau saat surplus/aman, Merah saat defisit) */
+        @keyframes pulseSaldoCard {
+            0%, 100% {
+                transform: scale(1);
+                border-color: rgba(0, 230, 118, 0.85);
+                box-shadow: 0 4px 14px rgba(0, 230, 118, 0.28);
+            }
+            50% {
+                transform: scale(1.018);
+                border-color: #00FF88;
+                box-shadow: 0 0 22px rgba(0, 255, 136, 0.65), inset 0 0 12px rgba(0, 230, 118, 0.22);
+            }
+        }
+
+        @keyframes pulseSaldoDeficitCard {
+            0%, 100% {
+                transform: scale(1);
+                border-color: rgba(255, 107, 107, 0.9);
+                box-shadow: 0 4px 16px rgba(220, 38, 38, 0.45);
+            }
+            50% {
+                transform: scale(1.022);
+                border-color: #FF8A80;
+                box-shadow: 0 0 24px rgba(255, 82, 82, 0.85), inset 0 0 14px rgba(255, 82, 82, 0.35);
+            }
+        }
+
+        @keyframes pulseSaldoIconBox {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 rgba(0, 230, 118, 0);
+            }
+            50% {
+                transform: scale(1.13);
+                box-shadow: 0 0 14px rgba(0, 255, 136, 0.75);
+            }
+        }
+
+        @keyframes pulseSaldoDeficitIconBox {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 rgba(255, 82, 82, 0);
+            }
+            50% {
+                transform: scale(1.15);
+                box-shadow: 0 0 16px rgba(255, 107, 107, 0.85);
+            }
+        }
+
+        .stat-pill.saldo {
+            animation: pulseSaldoCard 2.4s ease-in-out infinite;
+            will-change: transform, box-shadow, border-color;
+        }
+
+        .stat-pill.saldo .icon-box {
+            animation: pulseSaldoIconBox 2.4s ease-in-out infinite;
+            will-change: transform, box-shadow;
+        }
+
+        .stat-pill.saldo.is-deficit {
+            animation: pulseSaldoDeficitCard 2.0s ease-in-out infinite;
+        }
+
+        .stat-pill.saldo.is-deficit .icon-box {
+            animation: pulseSaldoDeficitIconBox 2.0s ease-in-out infinite;
+        }
+
         .stat-info { display: flex; flex-direction: column; min-width: 0; }
         .stat-label { 
             font-size: 0.78rem; 
